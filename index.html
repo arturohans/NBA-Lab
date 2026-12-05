@@ -1,1 +1,1686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NBA Lab | Laboratory of Nanobiomaterials Application — NCKU</title>
+  <meta name="description" content="Laboratory of Nanobiomaterials Application (奈米生醫材料應用實驗室) led by Prof. Hung-Wei Yang at National Cheng Kung University (NCKU)." />
 
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['-apple-system', 'BlinkMacSystemFont', 'Inter', 'Noto Sans TC', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            appleInk: '#1D1D1F',
+            appleMuted: '#6E6E73',
+            appleSurface: '#F5F5F7',
+            appleBlue: '#0071E3',
+            appleBlueHover: '#0077ED',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #FFFFFF;
+      color: #1D1D1F;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .apple-glass-nav {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+    }
+
+    .apple-dropdown {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: saturate(180%) blur(24px);
+      -webkit-backdrop-filter: saturate(180%) blur(24px);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.10), 0 0 0 1px rgba(0, 0, 0, 0.06);
+    }
+
+    .bento-card {
+      background-color: #F5F5F7;
+      border: 1px solid rgba(0, 0, 0, 0.04);
+      transition: transform 0.3s cubic-bezier(0.25, 0.1, 0.25, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+    }
+
+    .bento-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.06);
+    }
+
+    .person-card {
+      cursor: pointer;
+    }
+    .person-card:hover {
+      border-color: rgba(0, 113, 227, 0.35);
+    }
+    .person-card:hover .person-arrow {
+      opacity: 1;
+      transform: translateX(2px);
+    }
+    .person-arrow {
+      opacity: 0.45;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+
+    .white-card {
+      background-color: #FFFFFF;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.03);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .white-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.07);
+    }
+
+    .page-view {
+      display: none;
+      animation: pageFadeIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .page-view.active {
+      display: block;
+    }
+
+    @keyframes pageFadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes pulseSoft {
+      0%, 100% { transform: scale(0.95); opacity: 0.7; }
+      50% { transform: scale(1.05); opacity: 0.3; }
+    }
+
+    .float-slow { animation: floatSlow 5s ease-in-out infinite; }
+    .spin-slow { animation: spinSlow 28s linear infinite; transform-origin: center; }
+    .pulse-soft { animation: pulseSoft 3.5s ease-in-out infinite; transform-origin: center; }
+  </style>
+</head>
+<body class="selection:bg-blue-100 selection:text-blue-900">
+
+  <!-- ==================== STICKY APPLE NAVBAR ==================== -->
+  <header class="fixed top-0 inset-x-0 z-50 apple-glass-nav border-b border-black/[0.06]">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8 h-14 flex items-center justify-between">
+      <a href="#home" onclick="navigateTo('home'); return false;" class="flex items-center gap-2.5 group">
+        <div class="w-7 h-7 rounded-lg bg-appleInk text-white flex items-center justify-center transition group-hover:bg-appleBlue">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M12 3v3m0 12v3M5.64 5.64l2.12 2.12m8.48 8.48l2.12 2.12M3 12h3m12 0h3M5.64 18.36l2.12-2.12m8.48-8.48l2.12-2.12" />
+          </svg>
+        </div>
+        <span class="font-semibold text-sm tracking-tight text-appleInk">NBA Lab <span class="text-appleMuted font-normal hidden sm:inline">· NCKU</span></span>
+      </a>
+
+      <!-- Desktop Nav -->
+      <nav class="hidden md:flex items-center gap-7 text-xs font-medium text-appleMuted">
+        <a href="#home" data-nav="home" onclick="navigateTo('home'); return false;" class="nav-link text-appleInk transition hover:text-appleBlue">Home</a>
+        <a href="#research" data-nav="research" onclick="navigateTo('research'); return false;" class="nav-link transition hover:text-appleBlue">Research</a>
+        <a href="#publications" data-nav="publications" onclick="navigateTo('publications'); return false;" class="nav-link transition hover:text-appleBlue">Publications</a>
+
+        <!-- TEAM DROPDOWN -->
+        <div class="relative group py-3">
+          <button onclick="navigateTo('team', 'members')" data-nav="team" class="nav-link flex items-center gap-1 transition hover:text-appleBlue">
+            <span>Team</span>
+            <svg class="w-3 h-3 opacity-60 group-hover:rotate-180 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <div class="hidden group-hover:block absolute left-1/2 -translate-x-1/2 top-full pt-1 w-48">
+            <div class="apple-dropdown rounded-2xl p-2 space-y-0.5 text-left">
+              <button onclick="navigateTo('team', 'members')" class="w-full text-left px-3.5 py-2 rounded-xl text-xs font-medium text-appleInk hover:bg-appleSurface hover:text-appleBlue transition flex items-center justify-between">
+                <span>Members</span><span class="text-[10px] text-appleMuted">Current</span>
+              </button>
+              <button onclick="navigateTo('team', 'collaborators')" class="w-full text-left px-3.5 py-2 rounded-xl text-xs font-medium text-appleInk hover:bg-appleSurface hover:text-appleBlue transition">
+                Collaborators
+              </button>
+              <button onclick="navigateTo('team', 'alumni')" class="w-full text-left px-3.5 py-2 rounded-xl text-xs font-medium text-appleInk hover:bg-appleSurface hover:text-appleBlue transition">
+                Alumni
+              </button>
+              <button onclick="navigateTo('team', 'interns')" class="w-full text-left px-3.5 py-2 rounded-xl text-xs font-medium text-appleInk hover:bg-appleSurface hover:text-appleBlue transition flex items-center justify-between">
+                <span>Intern</span><span class="text-[10px] text-emerald-600 font-semibold">TEEP</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ACTIVITIES DROPDOWN -->
+        <div class="relative group py-3">
+          <button onclick="navigateTo('activities', 'conferences')" data-nav="activities" class="nav-link flex items-center gap-1 transition hover:text-appleBlue">
+            <span>Activities</span>
+            <svg class="w-3 h-3 opacity-60 group-hover:rotate-180 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <div class="hidden group-hover:block absolute left-1/2 -translate-x-1/2 top-full pt-1 w-60">
+            <div class="apple-dropdown rounded-2xl p-2 space-y-0.5 text-left">
+              <button onclick="navigateTo('activities', 'conferences')" class="w-full text-left px-3.5 py-2 rounded-xl text-xs font-medium text-appleInk hover:bg-appleSurface hover:text-appleBlue transition">
+                Participation in Conferences
+              </button>
+              <div class="my-1 border-t border-black/[0.06]"></div>
+              <div class="px-3.5 pt-1 pb-0.5 text-[10px] font-mono uppercase tracking-wider text-appleMuted">Life in the Lab</div>
+              <button onclick="navigateTo('activities', 'life-2025')" class="w-full text-left px-3.5 py-2 rounded-xl text-xs font-medium text-appleInk hover:bg-appleSurface hover:text-appleBlue transition flex items-center justify-between">
+                <span>2025 – 2026 Highlights</span><span class="text-[10px] text-appleBlue">New</span>
+              </button>
+              <button onclick="navigateTo('activities', 'life-archive')" class="w-full text-left px-3.5 py-2 rounded-xl text-xs font-medium text-appleInk hover:bg-appleSurface hover:text-appleBlue transition">
+                2014 – 2024 Archive
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <a href="#news" data-nav="news" onclick="navigateTo('news'); return false;" class="nav-link transition hover:text-appleBlue">News</a>
+      </nav>
+
+      <div class="flex items-center gap-3">
+        <button onclick="openJoinModal()" class="px-3.5 py-1.5 rounded-full bg-appleBlue hover:bg-appleBlueHover text-white text-xs font-medium transition active:scale-95">
+          Join Us
+        </button>
+        <button id="mobile-menu-btn" class="md:hidden p-1.5 rounded-lg text-appleInk hover:bg-black/5" aria-label="Menu">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="hidden md:hidden bg-white/95 backdrop-blur-xl border-b border-black/[0.06] px-6 py-4 space-y-3 text-sm font-medium max-h-[80vh] overflow-y-auto">
+      <a href="#home" onclick="navigateTo('home'); return false;" class="block text-appleInk">Home</a>
+      <a href="#research" onclick="navigateTo('research'); return false;" class="block text-appleMuted">Research</a>
+      <a href="#publications" onclick="navigateTo('publications'); return false;" class="block text-appleMuted">Publications</a>
+      <div class="pt-2 border-t border-black/[0.05]">
+        <div class="text-[11px] font-mono uppercase text-appleMuted mb-1.5">Team</div>
+        <div class="pl-3 space-y-2 text-xs">
+          <button onclick="navigateTo('team', 'members')" class="block text-appleInk">Members</button>
+          <button onclick="navigateTo('team', 'collaborators')" class="block text-appleMuted">Collaborators</button>
+          <button onclick="navigateTo('team', 'alumni')" class="block text-appleMuted">Alumni</button>
+          <button onclick="navigateTo('team', 'interns')" class="block text-appleMuted">Interns</button>
+        </div>
+      </div>
+      <div class="pt-2 border-t border-black/[0.05]">
+        <div class="text-[11px] font-mono uppercase text-appleMuted mb-1.5">Activities</div>
+        <div class="pl-3 space-y-2 text-xs">
+          <button onclick="navigateTo('activities', 'conferences')" class="block text-appleInk">Participation in Conferences</button>
+          <button onclick="navigateTo('activities', 'life-2025')" class="block text-appleMuted">Life in the Lab (2025–2026)</button>
+          <button onclick="navigateTo('activities', 'life-archive')" class="block text-appleMuted">Life in the Lab (2014–2024)</button>
+        </div>
+      </div>
+      <a href="#news" onclick="navigateTo('news'); return false;" class="block text-appleMuted pt-2 border-t border-black/[0.05]">News & TEEP</a>
+    </div>
+  </header>
+
+  <!-- ==================== PAGE 1: HOME ==================== -->
+  <main id="page-home" class="page-view active pt-14">
+    <section class="relative overflow-hidden border-b border-black/[0.05]">
+      <canvas id="nano-canvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+
+      <div class="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 pt-20 pb-20 sm:pt-28 sm:pb-24 text-center">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-appleSurface border border-black/[0.06] text-xs font-medium text-appleMuted mb-6">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          奈米生醫材料應用實驗室 · National Cheng Kung University
+        </div>
+
+        <h1 class="text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight text-appleInk max-w-4xl mx-auto leading-[1.06]">
+          Nanobiomaterials.<br/>
+          <span class="text-appleMuted">Engineered for precision care.</span>
+        </h1>
+
+        <p class="mt-6 text-base sm:text-xl text-appleMuted max-w-2xl mx-auto leading-relaxed">
+          Led by <strong class="text-appleInk font-medium">Prof. Hung-Wei Yang (楊閎蔚教授)</strong> in NCKU Biomedical Engineering, we pioneer painless microneedle diagnostics, bioengineered VLPs, and smart biosensors.
+        </p>
+
+        <div class="mt-9 flex flex-wrap items-center justify-center gap-4">
+          <button onclick="navigateTo('research')" class="px-7 py-3 rounded-full bg-appleBlue hover:bg-appleBlueHover text-white font-medium text-sm sm:text-base transition active:scale-95">
+            Explore Research
+          </button>
+          <button onclick="navigateTo('team', 'members')" class="px-6 py-3 rounded-full text-appleBlue hover:underline font-medium text-sm sm:text-base flex items-center gap-1 transition">
+            Meet Our Team
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+
+        <!-- Interactive Platform Explorer -->
+        <div class="mt-16 max-w-4xl mx-auto bento-card rounded-[28px] p-6 sm:p-10 text-left">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-black/[0.06]">
+            <div>
+              <span class="text-[11px] font-mono uppercase tracking-widest text-appleBlue font-medium">Interactive Platform Preview</span>
+              <h2 class="text-xl sm:text-2xl font-semibold text-appleInk mt-0.5">Core Lab Technologies</h2>
+            </div>
+
+            <div class="inline-flex p-1 rounded-full bg-black/[0.05] self-start">
+              <button onclick="setShowcase('microneedle')" id="seg-microneedle" class="seg-btn px-4 py-1.5 rounded-full text-xs font-medium bg-white text-appleInk shadow-sm transition">
+                Microneedles
+              </button>
+              <button onclick="setShowcase('vlp')" id="seg-vlp" class="seg-btn px-4 py-1.5 rounded-full text-xs font-medium text-appleMuted hover:text-appleInk transition">
+                VLP RNAi
+              </button>
+              <button onclick="setShowcase('biosensor')" id="seg-biosensor" class="seg-btn px-4 py-1.5 rounded-full text-xs font-medium text-appleMuted hover:text-appleInk transition">
+                Biosensors
+              </button>
+            </div>
+          </div>
+
+          <div class="grid md:grid-cols-12 gap-8 items-center pt-8">
+            <div class="md:col-span-5 h-56 rounded-2xl bg-white border border-black/[0.05] flex items-center justify-center relative overflow-hidden">
+              <div id="showcase-svg" class="float-slow"></div>
+            </div>
+            <div class="md:col-span-7 space-y-5">
+              <div>
+                <h3 id="showcase-title" class="text-2xl font-semibold text-appleInk">Lab-on-the-Needles</h3>
+                <p id="showcase-desc" class="text-sm sm:text-base text-appleMuted mt-2 leading-relaxed"></p>
+              </div>
+              <div class="grid grid-cols-3 gap-3 pt-2">
+                <div class="bg-white rounded-2xl p-3.5 border border-black/[0.04]">
+                  <div class="text-[11px] text-appleMuted">Target</div>
+                  <div id="showcase-s1" class="text-xs sm:text-sm font-semibold text-appleInk mt-0.5"></div>
+                </div>
+                <div class="bg-white rounded-2xl p-3.5 border border-black/[0.04]">
+                  <div class="text-[11px] text-appleMuted">Speed / Mode</div>
+                  <div id="showcase-s2" class="text-xs sm:text-sm font-semibold text-appleBlue mt-0.5"></div>
+                </div>
+                <div class="bg-white rounded-2xl p-3.5 border border-black/[0.04]">
+                  <div class="text-[11px] text-appleMuted">Publication</div>
+                  <div id="showcase-s3" class="text-xs sm:text-sm font-semibold text-appleInk mt-0.5"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Impact Metrics -->
+    <section class="max-w-6xl mx-auto px-5 sm:px-8 py-20">
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-appleInk">Research Impact at Scale.</h2>
+        <p class="text-appleMuted mt-3">Translating materials science into peer-reviewed breakthroughs and clinical devices.</p>
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+        <div class="bento-card rounded-3xl p-6 sm:p-7">
+          <div class="text-3xl sm:text-4xl font-bold tracking-tight text-appleInk">
+            <span class="counter" data-target="5378">0</span><span class="text-appleBlue">+</span>
+          </div>
+          <div class="text-sm font-medium text-appleInk mt-2">Google Scholar Citations</div>
+          <div class="text-xs text-appleMuted mt-1">Global research influence</div>
+        </div>
+        <div class="bento-card rounded-3xl p-6 sm:p-7">
+          <div class="text-3xl sm:text-4xl font-bold tracking-tight text-appleInk">
+            <span class="counter" data-target="38">0</span><span class="text-appleBlue">+</span>
+          </div>
+          <div class="text-sm font-medium text-appleInk mt-2">Scopus h-index</div>
+          <div class="text-xs text-appleMuted mt-1">Sustained high impact</div>
+        </div>
+        <div class="bento-card rounded-3xl p-6 sm:p-7">
+          <div class="text-3xl sm:text-4xl font-bold tracking-tight text-appleInk">
+            <span class="counter" data-target="83">0</span><span class="text-appleBlue">+</span>
+          </div>
+          <div class="text-sm font-medium text-appleInk mt-2">Research Outputs</div>
+          <div class="text-xs text-appleMuted mt-1">Papers, patents & covers</div>
+        </div>
+        <div class="bento-card rounded-3xl p-6 sm:p-7">
+          <div class="text-xl sm:text-2xl font-bold tracking-tight text-appleInk leading-snug">Wu Ta-You Award</div>
+          <div class="text-sm font-medium text-appleBlue mt-2">NSTC Honor & Cover</div>
+          <div class="text-xs text-appleMuted mt-1">Featured in <em>Theranostics</em></div>
+        </div>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-5 mt-6">
+        <button onclick="navigateTo('team', 'members')" class="bento-card rounded-3xl p-7 text-left flex flex-col justify-between group">
+          <div>
+            <span class="text-xs font-medium text-appleBlue">Interactive Profiles</span>
+            <h3 class="text-xl font-semibold text-appleInk mt-1">Members, Alumni & Interns</h3>
+            <p class="text-sm text-appleMuted mt-2">Click any researcher to view their full affiliation, education, and publications.</p>
+          </div>
+          <span class="mt-6 text-sm font-medium text-appleBlue group-hover:underline">Browse Team ›</span>
+        </button>
+
+        <button onclick="navigateTo('activities', 'conferences')" class="bento-card rounded-3xl p-7 text-left flex flex-col justify-between group">
+          <div>
+            <span class="text-xs font-medium text-appleBlue">Conferences & Life</span>
+            <h3 class="text-xl font-semibold text-appleInk mt-1">Lab Activities & Awards</h3>
+            <p class="text-sm text-appleMuted mt-2">CRS 2026 poster honors, international symposia, and life in Room 9044/9045.</p>
+          </div>
+          <span class="mt-6 text-sm font-medium text-appleBlue group-hover:underline">Explore Activities ›</span>
+        </button>
+
+        <button onclick="navigateTo('publications')" class="bento-card rounded-3xl p-7 text-left flex flex-col justify-between group">
+          <div>
+            <span class="text-xs font-medium text-appleBlue">Publications</span>
+            <h3 class="text-xl font-semibold text-appleInk mt-1">Journals, Conferences & Patents</h3>
+            <p class="text-sm text-appleMuted mt-2">Search our 2024–2026 articles in <em>Adv. Healthcare Mater.</em> and <em>Biosens. Bioelectron.</em></p>
+          </div>
+          <span class="mt-6 text-sm font-medium text-appleBlue group-hover:underline">Browse Publications ›</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== PAGE 2: RESEARCH ==================== -->
+  <main id="page-research" class="page-view pt-24 pb-24">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8">
+      <div class="max-w-3xl mb-14">
+        <span class="text-xs font-medium uppercase tracking-widest text-appleBlue">Research Focus</span>
+        <h1 class="text-4xl sm:text-5xl font-bold tracking-tight text-appleInk mt-2">Four Pillars of Nanomedicine.</h1>
+        <p class="text-appleMuted text-lg mt-4 leading-relaxed">
+          Our laboratory bridges materials synthesis, microfabrication, and molecular biology to tackle real-world clinical diagnostics and oncology therapy.
+        </p>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-6">
+        <div class="bento-card rounded-3xl p-8 sm:p-9">
+          <h2 class="text-2xl font-semibold text-appleInk">Microneedle Theranostic Platforms</h2>
+          <p class="text-appleMuted mt-3 leading-relaxed">
+            Pioneering the <strong class="text-appleInk">"Lab-on-the-Needles"</strong> architecture—combining polymer microneedle patches with lateral flow cassettes and mobile sensing units for painless, blood-free biomarker detection and stabilized vaccine delivery.
+          </p>
+          <div class="flex flex-wrap gap-2 mt-6">
+            <span class="px-3 py-1 rounded-full bg-white text-xs font-medium text-appleInk border border-black/[0.06]">Blood-Free Diagnostics</span>
+            <span class="px-3 py-1 rounded-full bg-white text-xs font-medium text-appleInk border border-black/[0.06]">Chronic Wound Healing</span>
+          </div>
+        </div>
+        <div class="bento-card rounded-3xl p-8 sm:p-9">
+          <h2 class="text-2xl font-semibold text-appleInk">Smart Biosensors & Nanozymes</h2>
+          <p class="text-appleMuted mt-3 leading-relaxed">
+            Developing catalytic nanozymes, RNA aptamer sensors, and colorimetric/fluorescence rapid-test vials—including COVID-19 IgM/IgG Easy Vials and on-site food safety screening.
+          </p>
+          <div class="flex flex-wrap gap-2 mt-6">
+            <span class="px-3 py-1 rounded-full bg-white text-xs font-medium text-appleInk border border-black/[0.06]">Nanozyme Catalysis</span>
+            <span class="px-3 py-1 rounded-full bg-white text-xs font-medium text-appleInk border border-black/[0.06]">Point-of-Care</span>
+          </div>
+        </div>
+        <div class="bento-card rounded-3xl p-8 sm:p-9">
+          <h2 class="text-2xl font-semibold text-appleInk">Bioengineered VLPs & RNAi Therapy</h2>
+          <p class="text-appleMuted mt-3 leading-relaxed">
+            Engineering bacteriophage-like nanoparticles and virus-like particles (VLPs) to stabilize and deliver therapeutic RNAs—suppressing DNA repair genes to sensitize malignant glioblastomas to radiotherapy.
+          </p>
+          <div class="flex flex-wrap gap-2 mt-6">
+            <span class="px-3 py-1 rounded-full bg-white text-xs font-medium text-appleInk border border-black/[0.06]">Virus-Like Particles</span>
+            <span class="px-3 py-1 rounded-full bg-white text-xs font-medium text-appleInk border border-black/[0.06]">Glioblastoma</span>
+          </div>
+        </div>
+        <div class="bento-card rounded-3xl p-8 sm:p-9">
+          <h2 class="text-2xl font-semibold text-appleInk">Smart Drug Delivery & Theranostics</h2>
+          <p class="text-appleMuted mt-3 leading-relaxed">
+            Synthesizing multifunctional graphene oxide, magnetic nanoparticles, and stimulus-responsive polymer carriers for MRI-guided cancer imaging and targeted synergistic therapy.
+          </p>
+          <div class="flex flex-wrap gap-2 mt-6">
+            <span class="px-3 py-1 rounded-full bg-white text-xs font-medium text-appleInk border border-black/[0.06]">Graphene Oxide</span>
+            <span class="px-3 py-1 rounded-full bg-white text-xs font-medium text-appleInk border border-black/[0.06]">Theranostics</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== PAGE 3: PUBLICATIONS ==================== -->
+  <main id="page-publications" class="page-view pt-24 pb-24">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+        <div>
+          <span class="text-xs font-medium uppercase tracking-widest text-appleBlue">Research Output</span>
+          <h1 class="text-4xl sm:text-5xl font-bold tracking-tight text-appleInk mt-2">Publications & Patents.</h1>
+          <p class="text-appleMuted mt-2">Journal Articles · Conference Papers · Patents</p>
+        </div>
+        <div class="w-full md:w-72">
+          <input id="pub-search" oninput="renderPubs()" type="text" placeholder="Search title, journal, year..." class="w-full px-4 py-2.5 rounded-full bg-appleSurface border border-black/[0.08] text-sm text-appleInk placeholder-appleMuted focus:outline-none focus:ring-2 focus:ring-appleBlue/30 focus:bg-white transition" />
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-2 mb-8">
+        <button onclick="setPubTab('all', this)" class="pub-btn px-4 py-1.5 rounded-full text-xs font-medium bg-appleInk text-white transition">All Outputs</button>
+        <button onclick="setPubTab('journal', this)" class="pub-btn px-4 py-1.5 rounded-full text-xs font-medium bg-appleSurface text-appleMuted hover:text-appleInk transition">Journal Articles</button>
+        <button onclick="setPubTab('conference', this)" class="pub-btn px-4 py-1.5 rounded-full text-xs font-medium bg-appleSurface text-appleMuted hover:text-appleInk transition">Conference Papers</button>
+        <button onclick="setPubTab('patent', this)" class="pub-btn px-4 py-1.5 rounded-full text-xs font-medium bg-appleSurface text-appleMuted hover:text-appleInk transition">Patents</button>
+      </div>
+
+      <div id="pub-list" class="space-y-4"></div>
+    </div>
+  </main>
+
+  <!-- ==================== PAGE 4: TEAM (Members, Collaborators, Alumni, Interns) ==================== -->
+  <main id="page-team" class="page-view pt-24 pb-24">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+        <div>
+          <span class="text-xs font-medium uppercase tracking-widest text-appleBlue">People & Network</span>
+          <h1 id="team-page-title" class="text-4xl sm:text-5xl font-bold tracking-tight text-appleInk mt-2">Lab Members.</h1>
+          <p id="team-page-subtitle" class="text-appleMuted text-base sm:text-lg mt-2">
+            Click any person to view their affiliation, education, and research focus.
+          </p>
+        </div>
+
+        <div class="inline-flex flex-wrap p-1 rounded-full bg-appleSurface border border-black/[0.05] self-start">
+          <button onclick="setTeamSection('members')" id="tab-team-members" class="team-section-tab px-4 py-1.5 rounded-full text-xs font-medium bg-white text-appleInk shadow-sm transition">Members</button>
+          <button onclick="setTeamSection('collaborators')" id="tab-team-collaborators" class="team-section-tab px-4 py-1.5 rounded-full text-xs font-medium text-appleMuted hover:text-appleInk transition">Collaborators</button>
+          <button onclick="setTeamSection('alumni')" id="tab-team-alumni" class="team-section-tab px-4 py-1.5 rounded-full text-xs font-medium text-appleMuted hover:text-appleInk transition">Alumni</button>
+          <button onclick="setTeamSection('interns')" id="tab-team-interns" class="team-section-tab px-4 py-1.5 rounded-full text-xs font-medium text-appleMuted hover:text-appleInk transition">Interns</button>
+        </div>
+      </div>
+
+      <!-- SUB-VIEW A: MEMBERS -->
+      <div id="team-view-members" class="team-subview space-y-12">
+        <!-- Clickable PI Card -->
+        <div onclick="openProfile('hung-wei-yang')" class="bento-card person-card rounded-[28px] p-7 sm:p-10 grid md:grid-cols-12 gap-8 items-center">
+          <div class="md:col-span-4 flex justify-center">
+            <div class="w-48 h-48 rounded-3xl bg-white border border-black/[0.06] shadow-sm flex flex-col items-center justify-center text-center p-4">
+              <span class="text-4xl font-bold tracking-tight text-appleInk">HWY</span>
+              <span class="text-[11px] font-mono text-appleMuted mt-2">PROF. HUNG-WEI YANG</span>
+              <span class="text-[11px] text-appleBlue mt-1">Principal Investigator</span>
+            </div>
+          </div>
+          <div class="md:col-span-8 space-y-4">
+            <div class="flex items-start justify-between gap-4">
+              <div>
+                <span class="inline-block px-3 py-1 rounded-full bg-white border border-black/[0.06] text-xs font-medium text-appleBlue mb-2">Principal Investigator · 計畫主持人</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-appleInk">
+                  Hung-Wei Yang, Ph.D. <span class="text-appleMuted font-normal text-xl">楊閎蔚 教授</span>
+                </h2>
+                <p class="text-sm text-appleMuted mt-1">Department of Biomedical Engineering & Medical Device Innovation Center, NCKU</p>
+              </div>
+              <span class="person-arrow text-xs font-medium text-appleBlue shrink-0 hidden sm:inline">View Profile ›</span>
+            </div>
+            <p class="text-sm sm:text-base text-appleMuted leading-relaxed">
+              Ph.D. in Chemical & Materials Engineering (Chang Gung University, 21st Outstanding Alumni). Recipient of the <strong class="text-appleInk">2021 NSTC Wu Ta-You Memorial Award</strong>.
+            </p>
+            <div class="flex flex-wrap gap-3 text-xs">
+              <span class="px-3.5 py-2 rounded-full bg-white border border-black/[0.06] text-appleInk">📍 Room 9044 / 9045, NCKU</span>
+              <span class="px-3.5 py-2 rounded-full bg-white border border-black/[0.06] text-appleBlue">✉️ howardyang@gs.ncku.edu.tw</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Role Filters + Clickable Grid -->
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+            <div>
+              <h2 class="text-2xl font-bold text-appleInk">Current Researchers</h2>
+              <p class="text-xs text-appleMuted mt-0.5">Select any member card to view full affiliation & research details.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="setMemberRoleFilter('all', this)" class="role-btn px-4 py-1.5 rounded-full text-xs font-medium bg-appleInk text-white transition">All</button>
+              <button onclick="setMemberRoleFilter('senior', this)" class="role-btn px-4 py-1.5 rounded-full text-xs font-medium bg-appleSurface text-appleMuted hover:text-appleInk transition">Postdocs & Staff</button>
+              <button onclick="setMemberRoleFilter('phd', this)" class="role-btn px-4 py-1.5 rounded-full text-xs font-medium bg-appleSurface text-appleMuted hover:text-appleInk transition">Ph.D.</button>
+              <button onclick="setMemberRoleFilter('master', this)" class="role-btn px-4 py-1.5 rounded-full text-xs font-medium bg-appleSurface text-appleMuted hover:text-appleInk transition">Master's & Undergrad</button>
+            </div>
+          </div>
+          <div id="members-grid" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+        </div>
+      </div>
+
+      <!-- SUB-VIEW B: COLLABORATORS -->
+      <div id="team-view-collaborators" class="team-subview hidden space-y-6">
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div class="bento-card rounded-3xl p-7">
+            <span class="text-xs font-medium text-appleBlue">Clinical & Medical Center</span>
+            <h3 class="text-xl font-semibold text-appleInk mt-1">NCKU Hospital & Medical Device Innovation Center</h3>
+            <p class="text-sm text-appleMuted mt-2 leading-relaxed">Joint translational studies in oncology radiosensitization, chronic kidney disease diagnostics, and point-of-care devices.</p>
+          </div>
+          <div class="bento-card rounded-3xl p-7">
+            <span class="text-xs font-medium text-appleBlue">International Academia</span>
+            <h3 class="text-xl font-semibold text-appleInk mt-1">Tohoku University (Japan)</h3>
+            <p class="text-sm text-appleMuted mt-2 leading-relaxed">International research exchange and collaborative materials engineering under NCKU TEEP and bilateral programs.</p>
+          </div>
+          <div class="bento-card rounded-3xl p-7">
+            <span class="text-xs font-medium text-appleBlue">ASEAN Partner Universities</span>
+            <h3 class="text-xl font-semibold text-appleInk mt-1">Mahidol Univ. · KMITL · VNU-HCMUS · UST</h3>
+            <p class="text-sm text-appleMuted mt-2 leading-relaxed">Cross-border biomedical engineering training in microneedles, cardiovascular bioengineering, and smart biosensors.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-VIEW C: ALUMNI (Clickable!) -->
+      <div id="team-view-alumni" class="team-subview hidden space-y-6">
+        <p class="text-xs text-appleMuted">Click any alumnus card to view their degree, thesis, and current affiliation.</p>
+        <div id="alumni-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      </div>
+
+      <!-- SUB-VIEW D: INTERNS (Clickable!) -->
+      <div id="team-view-interns" class="team-subview hidden space-y-8">
+        <p class="text-xs text-appleMuted">Click any intern card to view their home university affiliation, research field, and achievements.</p>
+        <div id="interns-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+
+        <div class="white-card rounded-3xl p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h3 class="text-lg font-semibold text-appleInk">Interested in our TEEP International Internship?</h3>
+            <p class="text-sm text-appleMuted mt-1">3–6 months hands-on research with a monthly stipend of NTD 15,000.</p>
+          </div>
+          <button onclick="openJoinModal()" class="px-6 py-2.5 rounded-full bg-appleBlue text-white text-sm font-medium hover:bg-appleBlueHover transition shrink-0">
+            Apply as Intern
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== DEDICATED PERSON PROFILE PAGE (#profile/id) ==================== -->
+  <main id="page-profile" class="page-view pt-24 pb-24">
+    <div class="max-w-5xl mx-auto px-5 sm:px-8">
+      <!-- Breadcrumb Back Button -->
+      <button onclick="goBackFromProfile()" class="inline-flex items-center gap-1.5 text-sm font-medium text-appleBlue hover:underline mb-8">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        <span id="profile-back-label">Back to Members</span>
+      </button>
+
+      <div id="profile-content">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== PAGE 5: ACTIVITIES ==================== -->
+  <main id="page-activities" class="page-view pt-24 pb-24">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+        <div>
+          <span class="text-xs font-medium uppercase tracking-widest text-appleBlue">Activities & Culture</span>
+          <h1 id="act-page-title" class="text-4xl sm:text-5xl font-bold tracking-tight text-appleInk mt-2">Participation in Conferences.</h1>
+          <p class="text-appleMuted text-base sm:text-lg mt-2">Global scientific presentations, awards, and everyday moments at NCKU.</p>
+        </div>
+
+        <div class="inline-flex flex-wrap p-1 rounded-full bg-appleSurface border border-black/[0.05] self-start">
+          <button onclick="setActSection('conferences')" id="tab-act-conferences" class="act-section-tab px-4 py-1.5 rounded-full text-xs font-medium bg-white text-appleInk shadow-sm transition">Conferences</button>
+          <button onclick="setActSection('life-2025')" id="tab-act-life-2025" class="act-section-tab px-4 py-1.5 rounded-full text-xs font-medium text-appleMuted hover:text-appleInk transition">Life in the Lab (2025–2026)</button>
+          <button onclick="setActSection('life-archive')" id="tab-act-life-archive" class="act-section-tab px-4 py-1.5 rounded-full text-xs font-medium text-appleMuted hover:text-appleInk transition">2014–2024 Archive</button>
+        </div>
+      </div>
+
+      <div id="act-view-conferences" class="act-subview space-y-5">
+        <div class="grid md:grid-cols-2 gap-5">
+          <div class="bento-card rounded-3xl p-7">
+            <span class="px-3 py-1 rounded-full bg-white text-xs font-medium text-appleBlue">CRS 2026 · Top 90 Poster</span>
+            <h3 class="text-xl font-semibold text-appleInk mt-3">Controlled Release Society (CRS) 2026 Annual Meeting & Exposition</h3>
+            <p class="text-sm text-appleMuted mt-2">Master's student <strong class="text-appleInk">Chelwin Oliveros (程巧雯)</strong> earned the prestigious <em>Top 90 Scored Poster Recognition</em>.</p>
+          </div>
+          <div class="bento-card rounded-3xl p-7">
+            <span class="px-3 py-1 rounded-full bg-white text-xs font-medium text-appleBlue">2026 · 2nd Place Oral</span>
+            <h3 class="text-xl font-semibold text-appleInk mt-3">Taiwan Nanomedicine Society Int'l Symposium & Asian Nano Forum</h3>
+            <p class="text-sm text-appleMuted mt-2">Ph.D. student <strong class="text-appleInk">Szu-Hui Wu (吳思慧)</strong> won 2nd Place in the Student Oral Paper Competition.</p>
+          </div>
+          <div class="bento-card rounded-3xl p-7">
+            <span class="px-3 py-1 rounded-full bg-white text-xs font-medium text-appleBlue">2026 · Honorable Mention</span>
+            <h3 class="text-xl font-semibold text-appleInk mt-3">Biomaterials & Controlled Release Society Annual Meeting</h3>
+            <p class="text-sm text-appleMuted mt-2">Master's student <strong class="text-appleInk">Hsin-Yi Huang (黃歆詒)</strong> received Honorable Mention in the Oral Presentation Competition.</p>
+          </div>
+          <div class="bento-card rounded-3xl p-7">
+            <span class="px-3 py-1 rounded-full bg-white text-xs font-medium text-appleBlue">ECBIOS 2026 · Keynote</span>
+            <h3 class="text-xl font-semibold text-appleInk mt-3">IEEE ECBIOS 2026 International Conference</h3>
+            <p class="text-sm text-appleMuted mt-2"><strong class="text-appleInk">Prof. Hung-Wei Yang</strong> invited as Keynote Speaker presenting next-generation microneedle & nanomedicine platforms.</p>
+          </div>
+        </div>
+      </div>
+
+      <div id="act-view-life-2025" class="act-subview hidden space-y-6">
+        <div class="grid md:grid-cols-3 gap-5">
+          <div class="bento-card rounded-3xl overflow-hidden">
+            <div class="h-48 bg-gradient-to-br from-slate-200 to-slate-100 flex flex-col items-center justify-center text-appleMuted text-xs font-mono p-4 text-center">
+              <span>📷 PHOTO SLOT</span><span class="mt-1 text-[11px]">2026/10/15 Guest Scholars</span>
+            </div>
+            <div class="p-6">
+              <div class="text-xs font-mono text-appleBlue">2026.10.15</div>
+              <h3 class="font-semibold text-appleInk mt-1">Future Healthcare & Economic Dev. Conference Visit</h3>
+              <p class="text-xs text-appleMuted mt-2">Welcoming distinguished international guest scholars to NBA Lab.</p>
+            </div>
+          </div>
+          <div class="bento-card rounded-3xl overflow-hidden">
+            <div class="h-48 bg-gradient-to-br from-blue-100/70 to-slate-100 flex flex-col items-center justify-center text-appleMuted text-xs font-mono p-4 text-center">
+              <span>📷 PHOTO SLOT</span><span class="mt-1 text-[11px]">2026/05/14 Outreach</span>
+            </div>
+            <div class="p-6">
+              <div class="text-xs font-mono text-appleBlue">2026.05.14</div>
+              <h3 class="font-semibold text-appleInk mt-1">Chia-Hwa High School Lab Tour (嘉義嘉華高中)</h3>
+              <p class="text-xs text-appleMuted mt-2">Inspiring future young scientists with live nanobiomaterial demonstrations.</p>
+            </div>
+          </div>
+          <div class="bento-card rounded-3xl overflow-hidden">
+            <div class="h-48 bg-gradient-to-br from-emerald-100/60 to-slate-100 flex flex-col items-center justify-center text-appleMuted text-xs font-mono p-4 text-center">
+              <span>📷 PHOTO SLOT</span><span class="mt-1 text-[11px]">2025/12/04 International Visit</span>
+            </div>
+            <div class="p-6">
+              <div class="text-xs font-mono text-appleBlue">2025.12.04</div>
+              <h3 class="font-semibold text-appleInk mt-1">Prince of Songkla University Delegation</h3>
+              <p class="text-xs text-appleMuted mt-2">Academic exchange with visiting scholars from Thailand.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="act-view-life-archive" class="act-subview hidden space-y-6">
+        <div class="bento-card rounded-3xl p-8">
+          <span class="text-xs font-mono text-appleBlue">2014 – 2024 Decade Archive</span>
+          <h3 class="text-2xl font-bold text-appleInk mt-1">Ten Years of Lab Memories</h3>
+          <p class="text-sm text-appleMuted mt-2 max-w-2xl">From our founding years and early <em>Theranostics</em> cover celebrations to annual lab dinners and graduations.</p>
+          <div class="grid sm:grid-cols-3 gap-4 mt-6">
+            <div class="h-44 rounded-2xl bg-white border border-black/[0.05] flex items-center justify-center text-xs font-mono text-appleMuted">📷 2022–2024 Graduations</div>
+            <div class="h-44 rounded-2xl bg-white border border-black/[0.05] flex items-center justify-center text-xs font-mono text-appleMuted">📷 2019–2021 Lab Outings</div>
+            <div class="h-44 rounded-2xl bg-white border border-black/[0.05] flex items-center justify-center text-xs font-mono text-appleMuted">📷 2014–2018 Founding Years</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== PAGE 6: NEWS & TEEP ==================== -->
+  <main id="page-news" class="page-view pt-24 pb-24">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8">
+      <div class="max-w-3xl mb-12">
+        <span class="text-xs font-medium uppercase tracking-widest text-appleBlue">Updates & Opportunities</span>
+        <h1 class="text-4xl sm:text-5xl font-bold tracking-tight text-appleInk mt-2">Lab News & Global TEEP.</h1>
+      </div>
+
+      <div class="grid lg:grid-cols-12 gap-8">
+        <div class="lg:col-span-7 space-y-4">
+          <div class="white-card rounded-3xl p-6">
+            <div class="text-xs font-mono text-appleBlue font-medium">2026.10</div>
+            <h3 class="text-lg font-semibold text-appleInk mt-1">Published in Advanced Healthcare Materials!</h3>
+            <p class="text-sm text-appleMuted mt-2">Congratulations to Ph.D. candidate <strong class="text-appleInk">Yu-Chi Pan (潘鈺騏)</strong> on publishing her research results in <em>Advanced Healthcare Materials</em> (2026).</p>
+          </div>
+          <div class="white-card rounded-3xl p-6">
+            <div class="text-xs font-mono text-appleBlue font-medium">2026.10</div>
+            <h3 class="text-lg font-semibold text-appleInk mt-1">2027 Master’s (3 Spots) & Undergrad 專題生 (2 Spots) Open</h3>
+            <p class="text-sm text-appleMuted mt-2">Now accepting 2027 Master's interviews (Room 9044) and Undergrad project applications (Jan 1–10, 2027). Click "Join Us" for details.</p>
+          </div>
+          <div class="white-card rounded-3xl p-6">
+            <div class="text-xs font-mono text-appleBlue font-medium">2026.10</div>
+            <h3 class="text-lg font-semibold text-appleInk mt-1">Welcome New Postdoc & International Researchers</h3>
+            <p class="text-sm text-appleMuted mt-2">Welcoming Dr. Ling-Fang Wei (Postdoc), Liana Idrisova (2026.10), and Kezya Mayfa Nabila (2026.09) to our NCKU team.</p>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5">
+          <div class="bento-card rounded-[28px] p-8 h-full flex flex-col justify-between">
+            <div class="space-y-4">
+              <span class="inline-block px-3 py-1 rounded-full bg-white border border-black/[0.06] text-xs font-medium text-emerald-700">MOE TEEP Program</span>
+              <h2 class="text-2xl font-bold text-appleInk">International Research Internship</h2>
+              <p class="text-sm text-appleMuted leading-relaxed">
+                3–6 month hands-on training in <em>Applications of Nanobiomaterials in Smart Healthcare</em>. Partnering with UST, Mahidol, KMITL, VNU-HCMUS, and Tohoku University.
+              </p>
+              <div class="bg-white rounded-2xl p-4 border border-black/[0.05] space-y-2 text-sm">
+                <div class="flex justify-between">
+                  <span class="text-appleMuted">Monthly Stipend</span>
+                  <span class="font-semibold text-appleInk">NTD 15,000 / mo</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-appleMuted">Contact</span>
+                  <span class="font-mono text-xs text-appleBlue">mikitsai@gs.ncku.edu.tw</span>
+                </div>
+              </div>
+            </div>
+            <button onclick="openJoinModal()" class="mt-6 w-full py-3 rounded-full bg-appleBlue hover:bg-appleBlueHover text-white font-medium text-sm transition">
+              Apply Now →
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="bg-appleSurface border-t border-black/[0.06] py-12">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-6 text-xs text-appleMuted">
+      <div>
+        <div class="font-semibold text-appleInk text-sm">Laboratory of Nanobiomaterials Application (NBA Lab)</div>
+        <div class="mt-1">Room 9044 / 9045, 3F Technology Building, Tzu-Chiang Campus, NCKU, Tainan, Taiwan</div>
+      </div>
+      <div class="flex flex-wrap gap-5 font-medium">
+        <a href="#home" onclick="navigateTo('home'); return false;" class="hover:text-appleInk">Home</a>
+        <a href="#team/members" onclick="navigateTo('team', 'members'); return false;" class="hover:text-appleInk">Members</a>
+        <a href="#team/collaborators" onclick="navigateTo('team', 'collaborators'); return false;" class="hover:text-appleInk">Collaborators</a>
+        <a href="#team/alumni" onclick="navigateTo('team', 'alumni'); return false;" class="hover:text-appleInk">Alumni</a>
+        <a href="#team/interns" onclick="navigateTo('team', 'interns'); return false;" class="hover:text-appleInk">Interns</a>
+        <a href="#activities/conferences" onclick="navigateTo('activities', 'conferences'); return false;" class="hover:text-appleInk">Activities</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== JOIN US MODAL ==================== -->
+  <div id="join-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-[28px] max-w-lg w-full p-7 sm:p-8 shadow-2xl border border-black/[0.08] relative max-h-[90vh] overflow-y-auto">
+      <button onclick="closeJoinModal()" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-appleSurface text-appleMuted hover:text-appleInk flex items-center justify-center text-sm">✕</button>
+
+      <span class="text-xs font-medium text-appleBlue uppercase tracking-wider">Join Us · 招生資訊</span>
+      <h3 class="text-2xl font-bold text-appleInk mt-1">Join NBA Lab</h3>
+      <p class="text-sm text-appleMuted mt-1">Room 9044, 3F Technology Building · Ext. 63421#101</p>
+
+      <div class="space-y-3 mt-5 text-sm">
+        <div class="p-4 rounded-2xl bg-appleSurface">
+          <div class="font-semibold text-appleInk">🎓 2027 Master’s Students (3 Spots)</div>
+          <p class="text-xs text-appleMuted mt-1">Email Prof. Yang with subject <code>【申請2027年度碩士生】_姓名</code> to schedule a 1.5–2 hr lab visit & presentation.</p>
+        </div>
+        <div class="p-4 rounded-2xl bg-appleSurface">
+          <div class="font-semibold text-appleInk">🔬 2027 Undergraduate Project Students (2 Spots)</div>
+          <p class="text-xs text-appleMuted mt-1">For sophomores & below starting Feb 2027. Apply Jan 1–10, 2027 with combined CV & 1–2 page motivation PDF.</p>
+        </div>
+        <div class="p-4 rounded-2xl bg-appleSurface">
+          <div class="font-semibold text-appleInk">🌏 TEEP International Internships (NTD 15,000/mo)</div>
+          <p class="text-xs text-appleMuted mt-1">Contact Mi-Chi Tsai (mikitsai@gs.ncku.edu.tw) for 3–6 month hands-on lab fellowships.</p>
+        </div>
+      </div>
+
+      <div class="mt-6 flex gap-3">
+        <button onclick="copyEmail('howardyang@gs.ncku.edu.tw', this)" class="flex-1 py-3 rounded-full bg-appleBlue hover:bg-appleBlueHover text-white font-medium text-sm transition">
+          Copy Prof. Yang's Email
+        </button>
+        <a href="mailto:howardyang@gs.ncku.edu.tw?subject=Inquiry%20-%20Joining%20NBA%20Lab" class="px-5 py-3 rounded-full bg-appleSurface text-appleInk font-medium text-sm hover:bg-black/10 transition">
+          Email
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    // 1. UNIFIED PEOPLE DATABASE (Every person here is clickable & gets their own Profile Page!)
+    const peopleData = [
+      // Principal Investigator
+      {
+        id: 'hung-wei-yang',
+        category: 'pi',
+        name: 'Hung-Wei Yang, Ph.D.',
+        zh: '楊閎蔚 教授',
+        role: 'Principal Investigator',
+        init: 'HWY',
+        affiliation: [
+          'Professor, Department of Biomedical Engineering, National Cheng Kung University (NCKU), Taiwan',
+          'Medical Device Innovation Center (MDIC), NCKU'
+        ],
+        education: [
+          'Ph.D., Chemical and Materials Engineering, Chang Gung University, Taiwan (21st Outstanding Alumni)'
+        ],
+        research: 'Nanobiomaterials, Microneedle Theranostic Platforms (Lab-on-the-Needles), Bioengineered VLPs & RNAi Therapeutics, Smart Biosensors.',
+        awards: [
+          '2021 NSTC Wu Ta-You Memorial Award (國科會吳大猷先生紀念獎)',
+          '21st Outstanding Alumni, Chang Gung University',
+          'Theranostics Featured Journal Cover · 5,378+ Citations (h-index 38+)'
+        ],
+        works: [
+          'Keynote Speaker — IEEE ECBIOS 2026 International Conference',
+          'Lab-on-the-Needles & Microneedle Bioelectronics (Adv. Healthcare Mater., 2024–2026)'
+        ],
+        email: 'howardyang@gs.ncku.edu.tw'
+      },
+
+      // Postdocs & Staff
+      {
+        id: 'ying-tzu-chen',
+        category: 'member',
+        group: 'senior',
+        name: 'Ying-Tzu Chen',
+        zh: '陳映慈',
+        role: 'Postdoctoral Fellow',
+        init: 'YC',
+        affiliation: ['Postdoctoral Research Fellow, Department of Biomedical Engineering, NCKU, Taiwan'],
+        education: ['Ph.D., Biomedical / Chemical Engineering (Update university & year)'],
+        research: 'Bioengineered Virus-Like Particles (VLPs), Targeted Cancer Therapy & Hybrid RNA Delivery.',
+        awards: ['Co-author on multiple international nanomedicine & European Society for Biomaterials presentations'],
+        works: ['PD-1-Fused & CD44-Targeted Virus-Like Nanoparticles for Synergistic Cancer Therapy (2024–2026)'],
+        email: 'Contact via NBA Lab (Room 9045)'
+      },
+      {
+        id: 'ling-fang-wei',
+        category: 'member',
+        group: 'senior',
+        name: 'Ling-Fang Wei',
+        zh: '魏翎芳',
+        role: 'Postdoctoral Fellow',
+        init: 'LW',
+        affiliation: ['2026.10~ Postdoctoral Research Fellow, Department of Biomedical Engineering, NCKU, Taiwan'],
+        education: ['Ph.D. (Add degree details here)'],
+        research: 'Nanobiomaterials & Smart Biomedical Engineering Applications.',
+        awards: ['Joined NBA Lab Postdoctoral Team in October 2026'],
+        works: [],
+        email: 'Contact via NBA Lab'
+      },
+      {
+        id: 'xiang-yun-song',
+        category: 'member',
+        group: 'senior',
+        name: 'Xiang-Yun Song',
+        zh: '宋翔韻',
+        role: 'Research Assistant',
+        init: 'XS',
+        affiliation: ['Research Assistant, Department of Biomedical Engineering, NCKU, Taiwan'],
+        education: ['B.S. / M.S. (Add education details here)'],
+        research: 'Laboratory Research Support, Nanomaterial Synthesis & Biosensor Assays.',
+        awards: [],
+        works: [],
+        email: 'Contact via NBA Lab'
+      },
+      {
+        id: 'mi-chi-tsai',
+        category: 'member',
+        group: 'senior',
+        name: 'Mi-Chi Tsai',
+        zh: '蔡米琪',
+        role: 'Administrative Assistant & TEEP Contact',
+        init: 'MT',
+        affiliation: ['Department of Biomedical Engineering, National Cheng Kung University (NCKU), Taiwan'],
+        education: ['Responsible for all administrative tasks & MOE TEEP International Internship coordination'],
+        research: 'Lab Administration, Grant Management & International Visiting Researcher Coordination.',
+        awards: [],
+        works: ['Primary Contact — NCKU MOE TEEP Program: Applications of Nanobiomaterials in Smart Healthcare'],
+        email: 'mikitsai@gs.ncku.edu.tw'
+      },
+
+      // Ph.D. Candidates & Students
+      {
+        id: 'yu-chi-pan',
+        category: 'member',
+        group: 'phd',
+        name: 'Yu-Chi Pan',
+        zh: '潘鈺騏',
+        role: 'Ph.D. Candidate',
+        init: 'YP',
+        affiliation: ['Ph.D. Candidate, Department of Biomedical Engineering, NCKU, Taiwan'],
+        education: ['M.S. / B.S. (Add prior degree details here)'],
+        research: 'Microneedle Theranostics, Nanobiomaterial Engineering & Biomedical Devices.',
+        awards: ['Published First-Author Research in Advanced Healthcare Materials (2026)'],
+        works: ['Advanced Healthcare Materials (2026) — Next-Generation Microneedle Nanobiomaterial Systems'],
+        email: 'Contact via NBA Lab'
+      },
+      {
+        id: 'tzu-yu-chen',
+        category: 'member',
+        group: 'phd',
+        name: 'Tzu-Yu Chen',
+        zh: '陳姿伃',
+        role: 'Ph.D. Candidate',
+        init: 'TC',
+        affiliation: ['Ph.D. Candidate, Department of Biomedical Engineering, NCKU, Taiwan'],
+        education: ['M.S. / B.S. (Add prior degree details here)'],
+        research: 'Nanobiomaterials, Smart Drug Delivery & Diagnostic Platforms.',
+        awards: [],
+        works: [],
+        email: 'Contact via NBA Lab'
+      },
+      {
+        id: 'szu-hui-wu',
+        category: 'member',
+        group: 'phd',
+        name: 'Szu-Hui Wu',
+        zh: '吳思慧',
+        role: 'Ph.D. Student',
+        init: 'SW',
+        affiliation: ['Ph.D. Student, Department of Biomedical Engineering, NCKU, Taiwan'],
+        education: ['M.S. / B.S. (Add prior degree details here)'],
+        research: 'Smart Biosensors, Nanozymes & Point-of-Care Diagnostics.',
+        awards: [
+          '2nd Place, Student Oral Paper Competition — 2026 Taiwan Nanomedicine Society Int’l Symposium & Asian Nano Forum Summit',
+          'Outstanding Poster Award — International Conference on Smart Sensors 2025 (ICSS 2025)'
+        ],
+        works: ['Oral Presentation at 2026 Taiwan Nanomedicine Society Int’l Symposium (Hsinchu, Taiwan)'],
+        email: 'Contact via NBA Lab'
+      },
+      {
+        id: 'pei-shin-hung',
+        category: 'member',
+        group: 'phd',
+        name: 'Pei-Shin Hung',
+        zh: '洪珮馨',
+        role: 'Ph.D. Student',
+        init: 'PH',
+        affiliation: ['2025~ Ph.D. Student, Department of Biomedical Engineering, NCKU, Taiwan'],
+        education: [
+          '2023~2025 M.S., Department of Biomedical Engineering, NCKU, Taiwan',
+          '2018~2022 B.S., Department of Biomedical Engineering, I-Shou University (ISU), Taiwan'
+        ],
+        research: 'Drug Delivery System, CD44-Targeted MnO₂/ICG-Engineered Virus-Like Nanobubbles for Synergistic Cancer Therapy.',
+        awards: [
+          '114學年度 NSTC Ph.D. Research Fellowship (國科會博士生研究獎學金)',
+          '114年度 NSTC Travel Grant — 34th Annual Conference of the European Society for Biomaterials (Torino, Italy)',
+          'Outstanding Award for Best Oral Competition (Biomaterials/Nanomedicine) — TSBME 2024'
+        ],
+        works: [
+          'Biomaterials International 2026 (Seoul, Korea) — Engineered Virus-like Nanobubble with MnO₂/ICG Interface',
+          '2026 Taiwan Nanomedicine Society & Asia Nano Forum Summit (Hsinchu, Taiwan)',
+          '34th European Society for Biomaterials (Torino, Italy, 2025)'
+        ],
+        email: 'Contact via NBA Lab'
+      },
+
+      // Master's & Undergraduates
+      {
+        id: 'hsin-yi-huang',
+        category: 'member',
+        group: 'master',
+        name: 'Hsin-Yi Huang',
+        zh: '黃歆詒',
+        role: "Master's Student",
+        init: 'HH',
+        affiliation: ['2024~ Master Student, Department of Biomedical Engineering, NCKU, Taiwan'],
+        education: ['2020 B.S. of Biological Sciences, National Sun Yat-sen University (NSYSU), Taiwan'],
+        research: 'Drug Delivery System — T Cell-Mimetic & PD-1-Fused Virus-Like Nanoparticles for Synergistic Melanoma Gene-Immunotherapy.',
+        awards: [
+          'Honorable Mention (Oral Presentation) — 2026 Biomaterials & Controlled Release Society Annual Meeting & Prof. Chau Jen Lee Memorial Int’l Symposium'
+        ],
+        works: [
+          '2026 Biomaterials & Controlled Release Society Annual Meeting (Taipei) — T Cell-Mimetic VLPs Delivering siRNA–ASO Hybrid Scaffolds',
+          '34th European Society for Biomaterials (Torino, Italy, 2025)',
+          'Co-author in Biomedicines (2022) & IUBMB Life (2022)'
+        ],
+        email: 'Contact via NBA Lab'
+      },
+      {
+        id: 'ting-chiu-hung',
+        category: 'member',
+        group: 'master',
+        name: 'Ting-Chiu Hung',
+        zh: '洪庭萩',
+        role: "Master's Student",
+        init: 'TH',
+        affiliation: ['2024~2026 Master Student, Department of Biomedical Engineering, NCKU, Taiwan'],
+        education: ['2024 B.S., Department of Biological Science and Technology, China Medical University, Taiwan'],
+        research: 'Microneedles, Transdermal Drug Delivery Systems.',
+        awards: [],
+        works: [],
+        email: 'Contact via NBA Lab'
+      },
+      {
+        id: 'chelwin-oliveros',
+        category: 'member',
+        group: 'master',
+        name: 'Chelwin Oliveros',
+        zh: '程巧雯',
+        role: "Master's Student",
+        init: 'CO',
+        affiliation: ['Master Student, Department of Biomedical Engineering, NCKU, Taiwan'],
+        education: ['B.S. (Add undergraduate university here)'],
+        research: 'Controlled Release, Microneedles & Nanobiomaterials.',
+        awards: ['Top 90 Scored Poster Recognition — CRS 2026 Annual Meeting & Exposition'],
+        works: ['Controlled Release Society (CRS) 2026 Annual Meeting & Exposition Presentation'],
+        email: 'Contact via NBA Lab'
+      },
+      {
+        id: 'chien-pin-wang',
+        category: 'member',
+        group: 'master',
+        name: 'Chien-Pin Wang',
+        zh: '王茜嬪',
+        role: "Master's Student",
+        init: 'CW',
+        affiliation: ['Master Student, Department of Biomedical Engineering, NCKU, Taiwan'],
+        education: ['B.S. (Add education details here)'],
+        research: 'Nanobiomaterials & Biomedical Engineering.',
+        awards: [],
+        works: [],
+        email: 'Contact via NBA Lab'
+      },
+      {
+        id: 'yi-wen-yeh',
+        category: 'member',
+        group: 'master',
+        name: 'Yi-Wen Yeh',
+        zh: '葉羿彣',
+        role: "Master's Student",
+        init: 'YY',
+        affiliation: ['Master Student, Department of Biomedical Engineering, NCKU, Taiwan'],
+        education: ['B.S. (Add education details here)'],
+        research: 'Nanobiomaterials & Biomedical Diagnostics.',
+        awards: [],
+        works: [],
+        email: 'Contact via NBA Lab'
+      },
+      {
+        id: 'yi-syuan-zeng',
+        category: 'member',
+        group: 'master',
+        name: 'Yi-Syuan Zeng',
+        zh: '曾翊瑄',
+        role: "Master's Student",
+        init: 'YZ',
+        affiliation: ['Master Student, Department of Biomedical Engineering, NCKU, Taiwan'],
+        education: ['B.S. (Add education details here)'],
+        research: 'Nanobiomaterials & Smart Delivery Systems.',
+        awards: [],
+        works: [],
+        email: 'Contact via NBA Lab'
+      },
+      {
+        id: 'chia-en-ho',
+        category: 'member',
+        group: 'master',
+        name: 'Chia-En Ho',
+        zh: '何佳恩',
+        role: 'Undergraduate Researcher',
+        init: 'CH',
+        affiliation: ['2023~ Undergraduate Student, Department of Biomedical Engineering, NCKU, Taiwan'],
+        education: ['B.S. Candidate, Department of Biomedical Engineering, NCKU'],
+        research: 'Microneedle Platforms.',
+        awards: [],
+        works: [],
+        email: 'Contact via NBA Lab'
+      },
+
+      // Alumni
+      {
+        id: 'hsi-chen-tung',
+        category: 'alumni',
+        badge: 'M.S. 2025',
+        name: 'Hsi-Chen Tung',
+        zh: '童璽真',
+        role: 'Field Process Engineer · ASM (台灣先藝科技)',
+        init: 'HT',
+        affiliation: ['2025~ Field Process Engineer, ASM (台灣先藝科技股份有限公司)'],
+        education: [
+          '2025 M.S., Department of Biomedical Engineering, NCKU, Taiwan',
+          '2015 B.S., Department of Biotechnology, Kaohsiung Medical University (KMU), Taiwan'
+        ],
+        research: 'Thesis: Rapid On-Site Preparation of Irisin/Fibroblast-Loaded Microneedle Patches for Chronic Wound Healing (現場快速製備含有鳶尾素/纖維母細胞的微針貼片以促進慢性傷口癒合).',
+        awards: [],
+        works: ['M.S. Thesis — NCKU Department of Biomedical Engineering (2025)'],
+        email: 'Alumni Profile'
+      },
+      {
+        id: 'yu-ting-chen',
+        category: 'alumni',
+        badge: 'Undergrad 2023–2026',
+        name: 'Yu-Ting Chen',
+        zh: '陳毓婷',
+        role: 'Direct Admission · NCKU ChemE & BME M.S.',
+        init: 'YT',
+        affiliation: ['Incoming M.S. Student, NCKU Chemical Engineering / Biomedical Engineering (Direct Admission)'],
+        education: ['B.S., National Cheng Kung University, Taiwan (2023–2026 Undergraduate Researcher at NBA Lab)'],
+        research: 'Nanobiomaterials & Polymeric Systems.',
+        awards: [
+          '115年度 NSTC College Student Research Grant (國科會大專學生研究計畫)',
+          'Direct Admission (逕取) to NCKU Dept. of Chemical Engineering & Dept. of Biomedical Engineering'
+        ],
+        works: [],
+        email: 'Alumni Profile'
+      },
+      {
+        id: 'ying-pei-hsu',
+        category: 'alumni',
+        badge: 'Postdoc Alumni',
+        name: 'Dr. Ying-Pei Hsu',
+        zh: '許盈培 博士',
+        role: 'ACS Nano Outstanding Paper Award Winner',
+        init: 'YH',
+        affiliation: ['Former Postdoctoral Research Fellow, Department of Biomedical Engineering, NCKU, Taiwan'],
+        education: ['Ph.D. (Postdoctoral Fellow at NBA Lab through 2025–2026)'],
+        research: 'Chemical Sensors, Nanobiomaterials & Polymeric Diagnostics.',
+        awards: [
+          '2026 Taiwan Chemical Sensor Technology Association Outstanding Paper Award (ACS Nano)',
+          '2025 Polymer Society of Taiwan Annual Meeting — English Oral Paper Competition Excellence Award'
+        ],
+        works: ['Published in ACS Nano (Award-winning Biosensing Research)'],
+        email: 'Alumni Profile'
+      },
+
+      // Interns
+      {
+        id: 'chatchayapa-prayadrat',
+        category: 'intern',
+        badge: 'TEEP · Mahidol Univ.',
+        name: 'Chatchayapa Prayadrat',
+        zh: 'Thailand',
+        role: 'TEEP Visiting Intern · CardioArt Lab',
+        init: 'CP',
+        affiliation: [
+          'Department of Biomedical Engineering, Mahidol University, Thailand',
+          'Visiting Intern, Department of Biomedical Engineering, NCKU, Taiwan'
+        ],
+        education: ['B.Eng. Candidate, Biomedical Engineering, Mahidol University (Cardiovascular Engineering & Artificial Organ Lab)'],
+        research: 'Micro-needles for Drug Delivery, Cardiovascular Engineering & Medical Devices.',
+        awards: [
+          '2024 Participated in the Heart Hackathon (Developing Heart in a Box)',
+          '2022 Built Capillaroscopy Diagnostic Tools'
+        ],
+        works: ['NCKU MOE TEEP International Internship Program'],
+        email: 'Via mikitsai@gs.ncku.edu.tw'
+      },
+      {
+        id: 'liana-idrisova',
+        category: 'intern',
+        badge: '2026.10 · Int’l Fellow',
+        name: 'Liana Idrisova',
+        zh: 'International Fellow',
+        role: 'Visiting Lab Researcher',
+        init: 'LI',
+        affiliation: ['2026.10~ Visiting Researcher, Department of Biomedical Engineering, NCKU, Taiwan'],
+        education: ['International Research Fellow at NBA Lab'],
+        research: 'Applications of Nanobiomaterials in Smart Healthcare.',
+        awards: [],
+        works: [],
+        email: 'Via mikitsai@gs.ncku.edu.tw'
+      },
+      {
+        id: 'kezya-mayfa-nabila',
+        category: 'intern',
+        badge: '2026.09 · Int’l Fellow',
+        name: 'Kezya Mayfa Nabila',
+        zh: 'International Fellow',
+        role: 'Visiting Lab Researcher',
+        init: 'KN',
+        affiliation: ['2026.09~ Visiting Researcher, Department of Biomedical Engineering, NCKU, Taiwan'],
+        education: ['International Research Fellow at NBA Lab'],
+        research: 'Biosensing & Nanomedicine Laboratory Training.',
+        awards: [],
+        works: [],
+        email: 'Via mikitsai@gs.ncku.edu.tw'
+      },
+      {
+        id: 'aastha-dhir',
+        category: 'intern',
+        badge: '2026.06 · Int’l Fellow',
+        name: 'Aastha Dhir',
+        zh: 'International Fellow',
+        role: 'Visiting Research Intern',
+        init: 'AD',
+        affiliation: ['2026.06~ Visiting Research Intern, Department of Biomedical Engineering, NCKU, Taiwan'],
+        education: ['International TEEP / Visiting Intern'],
+        research: 'Nanobiomaterials & Smart Healthcare.',
+        awards: [],
+        works: [],
+        email: 'Via mikitsai@gs.ncku.edu.tw'
+      },
+      {
+        id: 'jackielyn-limpin',
+        category: 'intern',
+        badge: '2026.03 · Int’l Intern',
+        name: 'Jackielyn V. Limpin',
+        zh: 'International Intern',
+        role: 'Visiting Intern',
+        init: 'JL',
+        affiliation: ['2026.03~ Visiting Intern, Department of Biomedical Engineering, NCKU, Taiwan'],
+        education: ['Smart Healthcare Internship Cohort (March 2026)'],
+        research: 'Nanobiomaterials & Biosensing.',
+        awards: [],
+        works: [],
+        email: 'Via mikitsai@gs.ncku.edu.tw'
+      },
+      {
+        id: 'annika-masahud',
+        category: 'intern',
+        badge: '2026.03 · Int’l Intern',
+        name: 'Annika F. G. Masahud',
+        zh: 'International Intern',
+        role: 'Visiting Intern',
+        init: 'AM',
+        affiliation: ['2026.03~ Visiting Intern, Department of Biomedical Engineering, NCKU, Taiwan'],
+        education: ['Smart Healthcare Internship Cohort (March 2026)'],
+        research: 'Nanobiomaterials & Microneedles.',
+        awards: [],
+        works: [],
+        email: 'Via mikitsai@gs.ncku.edu.tw'
+      },
+      {
+        id: 'hans-arturo',
+        category: 'intern',
+        badge: '2026.02 · Int’l Intern',
+        name: 'Hans Christian P. Arturo',
+        zh: '黃漢斯',
+        role: 'Visiting Researcher',
+        init: 'HA',
+        affiliation: ['2026.02~ Visiting Researcher, Department of Biomedical Engineering, NCKU, Taiwan'],
+        education: ['International Research Intern at NBA Lab'],
+        research: 'Biomedical Engineering & Nanomaterials.',
+        awards: [],
+        works: [],
+        email: 'Via mikitsai@gs.ncku.edu.tw'
+      }
+    ];
+
+    let lastTeamSub = 'members';
+
+    // 2. MULTI-PAGE + PROFILE ROUTER
+    const pageTitles = {
+      home: 'NBA Lab | Laboratory of Nanobiomaterials Application — NCKU',
+      research: 'Research | NBA Lab — NCKU',
+      publications: 'Publications | NBA Lab — NCKU',
+      team: 'Team | NBA Lab — NCKU',
+      activities: 'Activities | NBA Lab — NCKU',
+      news: 'News & TEEP | NBA Lab — NCKU',
+      profile: 'Profile | NBA Lab — NCKU'
+    };
+
+    function navigateTo(page, subSection = null, updateHash = true) {
+      if (page === 'profile' && subSection) {
+        return openProfile(subSection, updateHash);
+      }
+      if (!pageTitles[page]) page = 'home';
+
+      document.querySelectorAll('.page-view').forEach(el => el.classList.remove('active'));
+      document.getElementById(`page-${page}`).classList.add('active');
+
+      document.querySelectorAll('.nav-link').forEach(link => {
+        if (link.dataset.nav === page) {
+          link.classList.add('text-appleInk', 'font-semibold');
+          link.classList.remove('text-appleMuted');
+        } else {
+          link.classList.remove('text-appleInk', 'font-semibold');
+          link.classList.add('text-appleMuted');
+        }
+      });
+
+      if (page === 'team') setTeamSection(subSection || 'members', false);
+      if (page === 'activities') setActSection(subSection || 'conferences', false);
+
+      document.getElementById('mobile-menu').classList.add('hidden');
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      document.title = pageTitles[page];
+
+      const hashPath = subSection ? `#${page}/${subSection}` : `#${page}`;
+      if (updateHash && window.location.hash !== hashPath) {
+        history.pushState(null, '', hashPath);
+      }
+    }
+
+    // Open Individual Person Profile Page
+    function openProfile(personId, updateHash = true) {
+      const p = peopleData.find(x => x.id === personId);
+      if (!p) return navigateTo('team', 'members');
+
+      if (p.category === 'alumni') lastTeamSub = 'alumni';
+      else if (p.category === 'intern') lastTeamSub = 'interns';
+      else lastTeamSub = 'members';
+
+      const backLabels = {
+        members: 'Back to Members',
+        alumni: 'Back to Alumni',
+        interns: 'Back to Interns'
+      };
+      document.getElementById('profile-back-label').textContent = backLabels[lastTeamSub];
+
+      document.querySelectorAll('.page-view').forEach(el => el.classList.remove('active'));
+      document.getElementById('page-profile').classList.add('active');
+
+      // Highlight Team in navbar
+      document.querySelectorAll('.nav-link').forEach(link => {
+        link.classList.toggle('text-appleInk', link.dataset.nav === 'team');
+        link.classList.toggle('font-semibold', link.dataset.nav === 'team');
+        link.classList.toggle('text-appleMuted', link.dataset.nav !== 'team');
+      });
+
+      const isEmail = p.email && p.email.includes('@');
+      const renderList = (items) => items && items.length
+        ? `<ul class="space-y-2 text-sm text-appleMuted">${items.map(i => `<li class="flex items-start gap-2"><span class="text-appleBlue mt-1">•</span><span>${i}</span></li>`).join('')}</ul>`
+        : `<p class="text-sm text-appleMuted">Details available upon request.</p>`;
+
+      document.getElementById('profile-content').innerHTML = `
+        <div class="grid md:grid-cols-12 gap-8 items-start">
+          <!-- Left Identity Card -->
+          <div class="md:col-span-4 bento-card rounded-[28px] p-7 text-center">
+            <!-- Replace with <img src="${p.id}.jpg" class="w-36 h-36 mx-auto rounded-3xl object-cover"> when adding photos -->
+            <div class="w-36 h-36 mx-auto rounded-3xl bg-white border border-black/[0.06] shadow-sm flex flex-col items-center justify-center">
+              <span class="text-3xl font-bold text-appleInk">${p.init}</span>
+              <span class="text-[10px] font-mono text-appleMuted mt-1 uppercase">${p.category}</span>
+            </div>
+
+            <h1 class="text-2xl font-bold text-appleInk mt-5">${p.name}</h1>
+            <div class="text-sm text-appleMuted mt-0.5">${p.zh}</div>
+            <div class="inline-block mt-3 px-3.5 py-1 rounded-full bg-white border border-black/[0.06] text-xs font-medium text-appleBlue">
+              ${p.role}
+            </div>
+
+            <div class="mt-6 pt-5 border-t border-black/[0.06] space-y-2.5 text-left">
+              <div class="text-[11px] font-mono uppercase tracking-wider text-appleMuted">Contact</div>
+              ${isEmail
+                ? `<button onclick="copyEmail('${p.email}', this)" class="w-full py-2.5 px-3 rounded-xl bg-white border border-black/[0.06] text-xs font-mono text-appleBlue hover:bg-appleBlue hover:text-white transition truncate">${p.email}</button>`
+                : `<div class="text-xs text-appleMuted">${p.email}</div>`
+              }
+            </div>
+          </div>
+
+          <!-- Right Details Bento -->
+          <div class="md:col-span-8 space-y-5">
+            <div class="white-card rounded-3xl p-7">
+              <div class="text-xs font-mono uppercase tracking-wider text-appleBlue mb-3">Affiliation</div>
+              ${renderList(p.affiliation)}
+            </div>
+
+            <div class="white-card rounded-3xl p-7">
+              <div class="text-xs font-mono uppercase tracking-wider text-appleBlue mb-3">Education</div>
+              ${renderList(p.education)}
+            </div>
+
+            <div class="white-card rounded-3xl p-7">
+              <div class="text-xs font-mono uppercase tracking-wider text-appleBlue mb-2">Research Field / Topic</div>
+              <p class="text-sm sm:text-base text-appleInk leading-relaxed">${p.research}</p>
+            </div>
+
+            ${(p.awards && p.awards.length) ? `
+              <div class="bento-card rounded-3xl p-7">
+                <div class="text-xs font-mono uppercase tracking-wider text-appleBlue mb-3">Awards & Honors</div>
+                ${renderList(p.awards)}
+              </div>
+            ` : ''}
+
+            ${(p.works && p.works.length) ? `
+              <div class="bento-card rounded-3xl p-7">
+                <div class="text-xs font-mono uppercase tracking-wider text-appleBlue mb-3">Conference Presentations & Works</div>
+                ${renderList(p.works)}
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      document.title = `${p.name} | NBA Lab — NCKU`;
+      if (updateHash) history.pushState(null, '', `#profile/${p.id}`);
+    }
+
+    function goBackFromProfile() {
+      navigateTo('team', lastTeamSub);
+    }
+
+    // Team Sub-Section Switcher
+    const teamHeaders = {
+      members: ['Lab Members.', 'Click any person to view their affiliation, education, and research focus.'],
+      collaborators: ['Collaborators.', 'Clinical, national, and international academic research partners.'],
+      alumni: ['Lab Alumni.', 'Click any alumnus to view their thesis and current career affiliation.'],
+      interns: ['Visiting & TEEP Interns.', 'Click any intern to view their home university affiliation and research field.']
+    };
+
+    function setTeamSection(sub, updateHash = true) {
+      lastTeamSub = sub;
+      document.querySelectorAll('.team-subview').forEach(v => v.classList.add('hidden'));
+      document.getElementById(`team-view-${sub}`).classList.remove('hidden');
+
+      document.querySelectorAll('.team-section-tab').forEach(btn => {
+        btn.classList.remove('bg-white', 'text-appleInk', 'shadow-sm');
+        btn.classList.add('text-appleMuted');
+      });
+      const activeTab = document.getElementById(`tab-team-${sub}`);
+      if (activeTab) {
+        activeTab.classList.add('bg-white', 'text-appleInk', 'shadow-sm');
+        activeTab.classList.remove('text-appleMuted');
+      }
+
+      document.getElementById('team-page-title').textContent = teamHeaders[sub][0];
+      document.getElementById('team-page-subtitle').textContent = teamHeaders[sub][1];
+      if (updateHash) history.pushState(null, '', `#team/${sub}`);
+    }
+
+    // Activities Sub-Section Switcher
+    const actHeaders = {
+      conferences: 'Participation in Conferences.',
+      'life-2025': 'Life in the Lab (2025–2026).',
+      'life-archive': 'Life in the Lab (2014–2024).'
+    };
+
+    function setActSection(sub, updateHash = true) {
+      document.querySelectorAll('.act-subview').forEach(v => v.classList.add('hidden'));
+      document.getElementById(`act-view-${sub}`).classList.remove('hidden');
+
+      document.querySelectorAll('.act-section-tab').forEach(btn => {
+        btn.classList.remove('bg-white', 'text-appleInk', 'shadow-sm');
+        btn.classList.add('text-appleMuted');
+      });
+      const activeTab = document.getElementById(`tab-act-${sub}`);
+      if (activeTab) {
+        activeTab.classList.add('bg-white', 'text-appleInk', 'shadow-sm');
+        activeTab.classList.remove('text-appleMuted');
+      }
+
+      document.getElementById('act-page-title').textContent = actHeaders[sub];
+      if (updateHash) history.pushState(null, '', `#activities/${sub}`);
+    }
+
+    function handleHashRoute() {
+      const raw = window.location.hash.replace('#', '');
+      if (!raw) return navigateTo('home', null, false);
+      const [page, sub] = raw.split('/');
+      navigateTo(page, sub || null, false);
+    }
+
+    window.addEventListener('hashchange', handleHashRoute);
+    handleHashRoute();
+
+    document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+      document.getElementById('mobile-menu').classList.toggle('hidden');
+    });
+
+    // 3. RENDER CLICKABLE MEMBERS, ALUMNI & INTERNS GRIDS
+    function setMemberRoleFilter(group, btn) {
+      document.querySelectorAll('.role-btn').forEach(b => {
+        b.classList.remove('bg-appleInk', 'text-white');
+        b.classList.add('bg-appleSurface', 'text-appleMuted');
+      });
+      btn.classList.add('bg-appleInk', 'text-white');
+      btn.classList.remove('bg-appleSurface', 'text-appleMuted');
+      renderMembers(group);
+    }
+
+    function renderMembers(group = 'all') {
+      const list = peopleData.filter(p => p.category === 'member' && (group === 'all' || p.group === group));
+      document.getElementById('members-grid').innerHTML = list.map(m => `
+        <div onclick="openProfile('${m.id}')" class="bento-card person-card rounded-2xl p-5 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3.5 min-w-0">
+            <div class="w-12 h-12 rounded-2xl bg-white border border-black/[0.06] flex items-center justify-center font-semibold text-sm text-appleInk shrink-0">${m.init}</div>
+            <div class="min-w-0">
+              <h3 class="font-semibold text-appleInk text-sm truncate">${m.name}</h3>
+              <div class="text-xs text-appleMuted truncate">${m.zh}</div>
+              <div class="text-[11px] font-medium text-appleBlue mt-0.5 truncate">${m.role}</div>
+            </div>
+          </div>
+          <span class="person-arrow text-appleBlue text-sm shrink-0">›</span>
+        </div>
+      `).join('');
+    }
+    renderMembers();
+
+    function renderAlumni() {
+      const list = peopleData.filter(p => p.category === 'alumni');
+      document.getElementById('alumni-grid').innerHTML = list.map(a => `
+        <div onclick="openProfile('${a.id}')" class="bento-card person-card rounded-3xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-3 py-1 rounded-full bg-white text-xs font-medium text-appleBlue">${a.badge}</span>
+              <span class="person-arrow text-xs font-medium text-appleBlue">Profile ›</span>
+            </div>
+            <h3 class="text-lg font-semibold text-appleInk">${a.name} <span class="text-appleMuted font-normal text-sm">${a.zh}</span></h3>
+            <p class="text-xs font-medium text-emerald-700 mt-1">${a.role}</p>
+            <p class="text-xs text-appleMuted mt-2 line-clamp-2">${a.research}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+    renderAlumni();
+
+    function renderInterns() {
+      const list = peopleData.filter(p => p.category === 'intern');
+      document.getElementById('interns-grid').innerHTML = list.map(i => `
+        <div onclick="openProfile('${i.id}')" class="bento-card person-card rounded-3xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-mono text-appleBlue">${i.badge}</span>
+              <span class="person-arrow text-xs font-medium text-appleBlue">Profile ›</span>
+            </div>
+            <h3 class="text-lg font-semibold text-appleInk">${i.name}</h3>
+            <p class="text-xs text-appleMuted mt-1">${i.affiliation[0]}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+    renderInterns();
+
+    // 4. INTERACTIVE PARTICLE CANVAS
+    const canvas = document.getElementById('nano-canvas');
+    const ctx = canvas.getContext('2d');
+    let w, h, dots = [];
+    const mouse = { x: null, y: null };
+    window.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+    window.addEventListener('mouseleave', () => { mouse.x = null; mouse.y = null; });
+
+    function initCanvas() {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = 680;
+      dots = Array.from({ length: Math.min(Math.floor(w / 24), 55) }, () => ({
+        x: Math.random() * w, y: Math.random() * h,
+        vx: (Math.random() - 0.5) * 0.4, vy: (Math.random() - 0.5) * 0.4,
+        r: Math.random() * 1.8 + 1.2
+      }));
+    }
+
+    function drawCanvas() {
+      ctx.clearRect(0, 0, w, h);
+      for (let i = 0; i < dots.length; i++) {
+        const d = dots[i];
+        d.x += d.vx; d.y += d.vy;
+        if (d.x < 0 || d.x > w) d.vx *= -1;
+        if (d.y < 0 || d.y > h) d.vy *= -1;
+        if (mouse.x !== null) {
+          const dx = d.x - mouse.x, dy = d.y - mouse.y, dist = Math.hypot(dx, dy);
+          if (dist < 120) { d.x += (dx / dist) * 1.2; d.y += (dy / dist) * 1.2; }
+        }
+        ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(0, 113, 227, 0.22)'; ctx.fill();
+        for (let j = i + 1; j < dots.length; j++) {
+          const d2 = dots[j], dist = Math.hypot(d.x - d2.x, d.y - d2.y);
+          if (dist < 130) {
+            ctx.beginPath(); ctx.strokeStyle = `rgba(0, 0, 0, ${(1 - dist / 130) * 0.06})`;
+            ctx.lineWidth = 1; ctx.moveTo(d.x, d.y); ctx.lineTo(d2.x, d2.y); ctx.stroke();
+          }
+        }
+      }
+      requestAnimationFrame(drawCanvas);
+    }
+    window.addEventListener('resize', initCanvas);
+    initCanvas();
+    drawCanvas();
+
+    // 5. HERO SHOWCASE
+    const showcaseData = {
+      microneedle: {
+        title: 'Lab-on-the-Needles',
+        desc: 'Blood-free transdermal microneedle patches integrated with lateral flow cassettes and portable sensing boxes for pain-free biomarker diagnostics.',
+        s1: 'Interstitial Fluid', s2: '< 20 min Rapid', s3: 'Adv. Healthc. Mater.',
+        svg: `<svg class="w-40 h-40" viewBox="0 0 200 200" fill="none"><rect x="36" y="50" width="128" height="20" rx="6" fill="#F5F5F7" stroke="#1D1D1F" stroke-width="2"/><polygon points="56,70 65,134 74,70" fill="#0071E3" opacity="0.85"/><polygon points="91,70 100,144 109,70" fill="#0071E3"/><polygon points="126,70 135,134 144,70" fill="#0071E3" opacity="0.85"/><path d="M28 138 Q 100 124 172 138" stroke="#6E6E73" stroke-width="1.5" stroke-dasharray="4 4"/><circle cx="100" cy="144" r="14" stroke="#0071E3" stroke-width="1.5" class="pulse-soft"/></svg>`
+      },
+      vlp: {
+        title: 'Bioengineered VLP Nanocarriers',
+        desc: 'Bacteriophage-like nanoparticles packaging functional RNAi therapeutics to suppress DNA repair in glioblastomas and boost radiotherapy.',
+        s1: 'Glioblastoma', s2: 'Targeted RNAi', s3: 'Nucleic Acids Res.',
+        svg: `<svg class="w-40 h-40" viewBox="0 0 200 200" fill="none"><g class="spin-slow"><polygon points="100,32 158,66 158,134 100,168 42,134 42,66" stroke="#1D1D1F" stroke-width="2" fill="#F5F5F7"/><circle cx="100" cy="32" r="4.5" fill="#0071E3"/><circle cx="158" cy="66" r="4.5" fill="#0071E3"/><circle cx="158" cy="134" r="4.5" fill="#0071E3"/><circle cx="100" cy="168" r="4.5" fill="#0071E3"/><circle cx="42" cy="134" r="4.5" fill="#0071E3"/><circle cx="42" cy="66" r="4.5" fill="#0071E3"/></g><circle cx="100" cy="100" r="28" stroke="#0071E3" stroke-width="1.5" stroke-dasharray="5 4"/><path d="M84 96 C92 84, 108 116, 116 104" stroke="#0071E3" stroke-width="3" stroke-linecap="round"/></svg>`
+      },
+      biosensor: {
+        title: 'Nanozyme & Aptamer Biosensors',
+        desc: 'Label-free colorimetric and fluorescence rapid-test vials enabling ultra-sensitive clinical diagnostics and on-site food safety screening.',
+        s1: 'Ultra-Trace Target', s2: 'On-Site Optical', s3: 'Biosens. Bioelectron.',
+        svg: `<svg class="w-40 h-40" viewBox="0 0 200 200" fill="none"><circle cx="100" cy="100" r="54" stroke="#0071E3" stroke-width="1.5" opacity="0.25" class="pulse-soft"/><circle cx="100" cy="100" r="36" stroke="#1D1D1F" stroke-width="1.8" stroke-dasharray="8 6" class="spin-slow"/><circle cx="100" cy="100" r="16" fill="#0071E3" fill-opacity="0.15" stroke="#0071E3" stroke-width="2"/><circle cx="100" cy="100" r="5" fill="#0071E3"/></svg>`
+      }
+    };
+
+    function setShowcase(mode) {
+      const d = showcaseData[mode];
+      document.getElementById('showcase-svg').innerHTML = d.svg;
+      document.getElementById('showcase-title').textContent = d.title;
+      document.getElementById('showcase-desc').textContent = d.desc;
+      document.getElementById('showcase-s1').textContent = d.s1;
+      document.getElementById('showcase-s2').textContent = d.s2;
+      document.getElementById('showcase-s3').textContent = d.s3;
+      document.querySelectorAll('.seg-btn').forEach(btn => {
+        btn.classList.remove('bg-white', 'text-appleInk', 'shadow-sm');
+        btn.classList.add('text-appleMuted');
+      });
+      const active = document.getElementById(`seg-${mode}`);
+      active.classList.add('bg-white', 'text-appleInk', 'shadow-sm');
+      active.classList.remove('text-appleMuted');
+    }
+    setShowcase('microneedle');
+
+    // 6. PUBLICATIONS DATA
+    const pubs = [
+      { year: '2026', journal: 'Advanced Healthcare Materials', title: 'Next-Generation Microneedle Nanobiomaterial Systems (Yu-Chi Pan et al.)', tag: 'Journal Article', cat: 'journal' },
+      { year: '2025', journal: 'Biosensors and Bioelectronics', title: 'RNA aptamer-packaged virus-like particles for label-free, rapid, and on-site fluorescence detection of malachite green in aquatic products', tag: 'Journal Article', cat: 'journal' },
+      { year: '2025', journal: 'Lab-on-the-Needles', title: 'A Microneedle Patch-Based Mobile Unit for Highly Sensitive Ex Vivo and In Vivo Detection of Protein Biomarkers', tag: 'Journal Article', cat: 'journal' },
+      { year: 'Cover', journal: 'Theranostics', title: 'Multifunctional Nanobiomaterials Selected as Featured Journal Cover Story', tag: 'Cover Feature', cat: 'journal' },
+      { year: '2026', journal: 'CRS 2026 Annual Meeting & Exposition', title: 'Top 90 Scored Poster Recognition — Chelwin Oliveros (程巧雯)', tag: 'Conference Paper', cat: 'conference' },
+      { year: '2026', journal: 'IEEE ECBIOS 2026 / Asian Nano Forum', title: 'Keynote & Student Oral Competition 2nd Place (Szu-Hui Wu)', tag: 'Conference Paper', cat: 'conference' },
+      { year: 'Patent', journal: 'Taiwan / International IP', title: 'Microneedle Patch Biosensing Cassette & Point-of-Care Rapid Assay Patents (Add patent numbers here)', tag: 'Patent', cat: 'patent' }
+    ];
+
+    let activePubCat = 'all';
+    function setPubTab(cat, btn) {
+      activePubCat = cat;
+      document.querySelectorAll('.pub-btn').forEach(b => {
+        b.classList.remove('bg-appleInk', 'text-white');
+        b.classList.add('bg-appleSurface', 'text-appleMuted');
+      });
+      btn.classList.add('bg-appleInk', 'text-white');
+      btn.classList.remove('bg-appleSurface', 'text-appleMuted');
+      renderPubs();
+    }
+
+    function renderPubs() {
+      const q = (document.getElementById('pub-search')?.value || '').toLowerCase();
+      const filtered = pubs.filter(p => (activePubCat === 'all' || p.cat === activePubCat) && `${p.title} ${p.journal} ${p.year}`.toLowerCase().includes(q));
+      const container = document.getElementById('pub-list');
+      container.innerHTML = filtered.length ? filtered.map(p => `
+        <div class="white-card rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2.5 text-xs mb-1.5">
+              <span class="font-mono font-semibold text-appleBlue">${p.year}</span>
+              <span class="text-black/20">•</span>
+              <span class="font-medium text-appleMuted">${p.journal}</span>
+            </div>
+            <h3 class="text-base sm:text-lg font-medium text-appleInk leading-snug">${p.title}</h3>
+          </div>
+          <span class="shrink-0 self-start sm:self-center px-3 py-1 rounded-full bg-appleSurface text-xs font-medium text-appleMuted">${p.tag}</span>
+        </div>
+      `).join('') : `<div class="p-8 text-center text-appleMuted bento-card rounded-3xl">No matching outputs found.</div>`;
+    }
+    renderPubs();
+
+    // 7. COUNTER ANIMATION
+    const counterObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting && !entry.target.dataset.done) {
+          entry.target.dataset.done = '1';
+          const target = +entry.target.dataset.target;
+          const start = performance.now();
+          function step(now) {
+            const p = Math.min((now - start) / 1200, 1);
+            const eased = 1 - Math.pow(1 - p, 3);
+            entry.target.textContent = Math.floor(eased * target).toLocaleString();
+            if (p < 1) requestAnimationFrame(step);
+            else entry.target.textContent = target.toLocaleString();
+          }
+          requestAnimationFrame(step);
+        }
+      });
+    }, { threshold: 0.2 });
+    document.querySelectorAll('.counter').forEach(el => counterObserver.observe(el));
+
+    // 8. MODAL & CLIPBOARD HELPERS
+    function openJoinModal() {
+      const m = document.getElementById('join-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeJoinModal() {
+      const m = document.getElementById('join-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+    function copyEmail(email, btn) {
+      navigator.clipboard.writeText(email);
+      const old = btn.textContent;
+      btn.textContent = '✓ Email Copied!';
+      setTimeout(() => btn.textContent = old, 2000);
+    }
+  </script>
+</body>
+</html>
