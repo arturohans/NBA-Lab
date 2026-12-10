@@ -235,7 +235,7 @@
       const current = document.querySelector('.pub-btn.bg-appleInk')?.getAttribute('onclick')
         ?.match(/setPubTab\('([^']+)'/)?.[1] || 'all';
       render(byId('pub-list'),publications.filter(([section,row]) =>
-        (current === 'all' || current === section) && Object.values(row).some(value => String(value).toLowerCase().includes(query))
+        (current === 'all' || current === section) && Object.values(row).some(value => [String(value),window.nbaTranslate?.(value,'en'),window.nbaTranslate?.(value,'zh-TW')].some(text => text?.toLowerCase().includes(query)))
       ),item => item[2]);
     };
     window.renderPubs();
