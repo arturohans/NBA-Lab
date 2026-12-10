@@ -86,11 +86,21 @@
   }
   const join = (...values) => values.filter(Boolean).join(' · ');
 
-  const baseOpenProfile = window.openProfile;
-  const baseBack = window.goBackFromProfile;
   const localPages = new Map();
   const oldSite = '/site/labofnba';
   let localBack = null;
+  let contentState = 'loading';
+
+  function setLiveStatus(node, state) {
+    const captions = {loading:'Loading latest content…', error:'Could not load the latest content.', missing:'This profile or update could not be found.'};
+    node.replaceChildren(document.createTextNode(captions[state]));
+    if (state === 'error') {
+      const retry = el('button','Retry','ml-3 font-semibold text-appleBlue hover:underline');
+      retry.type = 'button';
+      retry.addEventListener('click', () => window.reloadNbaContent().catch(error => console.warn(error.message)));
+      node.append(retry);
+    }
+  }
 
   function legacyPath(value) {
     const firstUrl = urls(value)[0];
@@ -105,8 +115,18 @@
   function openLocalPage(id, updateHash = true) {
     const page = localPages.get(id);
     if (!page) {
-      localBack = null;
-      return baseOpenProfile(id, updateHash);
+      localBack = ['team','members'];
+      document.querySelectorAll('.page-view').forEach(node => node.classList.remove('active'));
+      byId('page-profile').classList.add('active');
+      byId('profile-back-label').textContent = 'Back to Members';
+      const status = el('p','','rounded-2xl bg-appleSurface p-5 text-sm text-appleMuted');
+      status.dataset.liveStatus = '';
+      status.setAttribute('role','status');
+      setLiveStatus(status,contentState === 'ready' ? 'missing' : contentState);
+      byId('profile-content').replaceChildren(status);
+      document.title = 'Profile | NBA Lab — NCKU';
+      if (updateHash) history.pushState(null,'','#profile/' + encodeURIComponent(id));
+      return;
     }
     localBack = page.back;
     document.querySelectorAll('.page-view').forEach(node => node.classList.remove('active'));
@@ -119,7 +139,7 @@
     identity.append(el('h1',page.title,'text-3xl sm:text-4xl font-bold tracking-tight text-appleInk'));
     if (page.detail) identity.append(el('p',page.detail,'whitespace-pre-line text-appleMuted'));
     header.append(identity);
-    const action=page.sheet&&window.nbaPageEditor?.button(page.sheet,id);
+    const action=page.sheet&&window.nbaPageEditor?.button(page.sheet,page.recordId || id);
     if(action)identity.append(action);
     const body = el('div','','grid gap-4 mt-5 sm:grid-cols-2');
     page.sections.forEach(({title,items}) => {
@@ -145,8 +165,7 @@
     return openLocalPage(key,updateHash);
   };
   window.goBackFromProfile = () => {
-    if (!localBack) return baseBack();
-    const [page,section] = localBack;
+    const [page,section] = localBack || ['team','members'];
     localBack = null;
     return window.navigateTo(page,section);
   };
@@ -174,6 +193,16 @@
   });
   const memberGroups = {phd:/ph\.?d/i, master:/master|undergrad/i};
   function registerPages(sections,details) {
+    localPages.clear();
+    const advisor = sections.Advisor.find(row => row.Field === 'Name');
+    if (advisor) {
+      const position = sections.Advisor.find(row => row.Field === 'Position');
+      localPages.set('hung-wei-yang',{
+        title:advisor.Details,label:'Principal Investigator',detail:position?.Details,image:photoSource(advisor['Photo URL']),
+        back:['team','members'],backLabel:'Back to Members',sheet:'Advisor',recordId:advisor.ID,gallery:[],links:[],
+        sections:sections.Advisor.filter(row => row !== advisor && row !== position).map(row => ({title:row.Field || row.Section,items:[row.Details]}))
+      });
+    }
     const teamSections = {Members:'members',Alumni:'alumni',Interns:'interns',Collaborators:'collaborators'};
     for (const [name,view] of Object.entries(teamSections)) {
       for (const row of sections[name]) {
@@ -235,7 +264,8 @@
       label:row.Section,title:row['Research Topic'],detail:row.Description,image:photoSource(row['Image URL'])
     }),'Research');
     render(byId(grids.Advisor),sections.Advisor,row => ({
-      label:join(row.Section,row['Year or Period']),title:row.Field,detail:row.Details,image:photoSource(row['Photo URL'])
+      label:join(row.Section,row['Year or Period']),title:row.Field,detail:row.Details,image:photoSource(row['Photo URL']),
+      links:row.Field === 'Name' ? [['#profile/hung-wei-yang','View profile']] : []
     }),'Advisor');
     render(byId(grids.Home),sections.Home,row => ({
       label:join(row['Content Type'],row['Date as Listed']),title:row.Title,detail:row.Description,
@@ -258,8 +288,7 @@
       ),item => item[2],item => ({journal:'Journal Articles',conference:'Conference Papers',patent:'Patents'})[item[0]]);
     };
     window.renderPubs();
-    document.querySelectorAll('[data-sheet-content]').forEach(node => {node.hidden = false;});
-    document.querySelectorAll('[data-sheet-fallback]').forEach(node => {node.hidden = true;});
+
     const route = location.hash.match(/^#profile\/(.+)$/);
     if (route) window.openProfile(route[1],false);
   }
@@ -273,6 +302,10 @@
     .catch(() => ({}));
   window.reloadNbaContent = async () => {
     activeRead?.abort();
+    if (contentState !== 'ready') {
+      contentState = 'loading';
+      document.querySelectorAll('[data-live-status]').forEach(node => setLiveStatus(node,'loading'));
+    }
     const controller=new AbortController();
     activeRead=controller;
     const timer=setTimeout(()=>controller.abort(),60000);
@@ -283,7 +316,16 @@
       const names=[...Object.keys(grids),'Journal Articles','Conference Papers','Patents'];
       if(payload?.version!==1||!names.every(name=>Array.isArray(payload.sections?.[name])))throw new Error('Website data is missing an expected section');
       const details=await supplement;
-      if(!controller.signal.aborted)renderSheetContent(payload.sections,details);
+      if(!controller.signal.aborted) {
+        contentState = 'ready';
+        renderSheetContent(payload.sections,details);
+      }
+    } catch(error) {
+      if (activeRead === controller && contentState !== 'ready') {
+        contentState = 'error';
+        document.querySelectorAll('[data-live-status]').forEach(node => setLiveStatus(node,'error'));
+      }
+      throw error;
     } finally {
       clearTimeout(timer);
     }
