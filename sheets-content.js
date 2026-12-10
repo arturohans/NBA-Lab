@@ -215,7 +215,12 @@
         (memberGroups[group] ? memberGroups[group].test(row.Role) : !Object.values(memberGroups).some(regex => regex.test(row.Role)))),
       person,'Members');
     window.renderMembers(memberRole);
-    for (const name of ['Alumni','Interns','Collaborators']) render(byId(grids[name]),sections[name],person,name);
+    const latestYear = row => Math.max(0, ...(String(row['Years Listed'] ?? '').match(/\b(?:19|20)\d{2}\b/g) || []).map(Number));
+    const alumni = [...sections.Alumni].sort((a,b) =>
+      latestYear(b) - latestYear(a) || (Number(b.Cohort) || 0) - (Number(a.Cohort) || 0)
+    );
+    render(byId(grids.Alumni),alumni,person,'Alumni');
+    for (const name of ['Interns','Collaborators']) render(byId(grids[name]),sections[name],person,name);
     render(byId(grids.News),sections.News,row => ({
       label:join(row['Date Mentioned'], row['News Badge'] === 'Yes' ? 'News' : ''),
       title:row.Announcement, detail:row.Description, image:urls(row['Photo URL'])[0],
