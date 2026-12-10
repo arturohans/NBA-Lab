@@ -30,6 +30,11 @@
     }
     return node;
   }
+  function photoSource(value) {
+    const source=String(value||'').trim();
+    if(source.length<=46000&&/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(source))return source;
+    return urls(source)[0];
+  }
   function photo(url, alt, className) {
     const img = el('img', '', className);
     img.src = url;
@@ -159,11 +164,11 @@
     title: row['English Name'] || row['English Name and Title'],
     label: row['Chinese Name'] || row['Chinese Name and Title'],
     detail: join(row.Role, row['Original Cohort Label'], row.Program, row.Year, row.Department, row.Institution),
-    image: urls(row['Photo URL'])[0],
+    image: photoSource(row['Photo URL']),
     links: [['#profile/' + encodeURIComponent(row.ID), 'View profile']]
   });
   const event = row => ({
-    title: row.Event, label: row['Date as Listed'], image: urls(row['Cover Photo URL'])[0],
+    title: row.Event, label: row['Date as Listed'], image: photoSource(row['Cover Photo URL']),
     gallery: urls(row['Gallery URLs']),
     links: [...related(row['Video URLs'],'Video'), ...related(row['Related URLs'],'Event link')]
   });
@@ -189,7 +194,7 @@
         localPages.set(row.ID,{
           title:row.Title || row.Announcement || sources[0]?.title || 'Lab update',
           label:row['Date as Listed'] || row['Date Mentioned'] || row['Content Type'],
-          sheet:name, detail:row.Description, image:urls(row['Image URL'] || row['Photo URL'])[0],
+          sheet:name, detail:row.Description, image:photoSource(row['Image URL'] || row['Photo URL']),
           back:[name.toLowerCase(),null], backLabel:'Back to ' + name,
           sections:sources.flatMap(source => source.sections),
           gallery:[...new Set([...urls(row['Gallery URLs']),...sources.flatMap(source => source.gallery || [])])],
@@ -223,18 +228,18 @@
     for (const name of ['Interns','Collaborators']) render(byId(grids[name]),sections[name],person,name);
     render(byId(grids.News),sections.News,row => ({
       label:join(row['Date Mentioned'], row['News Badge'] === 'Yes' ? 'News' : ''),
-      title:row.Announcement, detail:row.Description, image:urls(row['Photo URL'])[0],
+      title:row.Announcement, detail:row.Description, image:photoSource(row['Photo URL']),
       gallery:urls(row['Gallery URLs']), links:storyLinks(row,'Read more')
     }),'News');
     render(byId(grids.Research),sections.Research,row => ({
-      label:row.Section,title:row['Research Topic'],detail:row.Description,image:urls(row['Image URL'])[0]
+      label:row.Section,title:row['Research Topic'],detail:row.Description,image:photoSource(row['Image URL'])
     }),'Research');
     render(byId(grids.Advisor),sections.Advisor,row => ({
-      label:join(row.Section,row['Year or Period']),title:row.Field,detail:row.Details,image:urls(row['Photo URL'])[0]
+      label:join(row.Section,row['Year or Period']),title:row.Field,detail:row.Details,image:photoSource(row['Photo URL'])
     }),'Advisor');
     render(byId(grids.Home),sections.Home,row => ({
       label:join(row['Content Type'],row['Date as Listed']),title:row.Title,detail:row.Description,
-      image:urls(row['Image URL'])[0],links:storyLinks(row,row['Content Type'] === 'Video' ? 'Watch video' : 'Read more')
+      image:photoSource(row['Image URL']),links:storyLinks(row,row['Content Type'] === 'Video' ? 'Watch video' : 'Read more')
     }),'Home');
     render(byId(grids['Conference Participation']),sections['Conference Participation'],event,'Conference Participation');
     render(byId(grids['Life in the Lab']),[...sections['Life in the Lab'],...sections['2025 Activities']],event,row => sections['2025 Activities'].includes(row) ? '2025 Activities' : 'Life in the Lab');

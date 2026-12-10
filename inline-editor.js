@@ -80,7 +80,8 @@
   }
   function pending(value) {
     busy=value;
-    sectionPick.disabled=recordPick.disabled=save.disabled=value;
+    sectionPick.disabled=recordPick.disabled=value;
+    save.disabled=value||pendingPhotos>0;
     fields.querySelectorAll('input, textarea').forEach(field=>{field.disabled=value;});
     connect.disabled=value;
     close.disabled=value;
@@ -211,6 +212,114 @@
       failed(error);
     } finally {pending(false);}
   }
+  const jpegPhoto = /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/;
+  const photoFields = new Set(['Photo URL','Image URL']);
+  let pendingPhotos = 0;
+
+  async function preparePhoto(file) {
+    if (!['image/jpeg','image/png','image/webp'].includes(file.type)) {
+      throw new Error('Choose a JPEG, PNG, or WebP image.');
+    }
+    if (file.size > 20 * 1024 * 1024) throw new Error('Choose an image under 20 MB.');
+    const address = URL.createObjectURL(file);
+    try {
+      const img = new Image();
+      img.src = address;
+      await img.decode();
+      if (!img.naturalWidth || !img.naturalHeight) throw new Error('This image could not be opened.');
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d', {alpha:false});
+      const longest = Math.max(img.naturalWidth,img.naturalHeight);
+      for (const max of [480,400,320,240]) {
+        const scale = Math.min(1,max/longest);
+        canvas.width = Math.max(1,Math.round(img.naturalWidth*scale));
+        canvas.height = Math.max(1,Math.round(img.naturalHeight*scale));
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(0,0,canvas.width,canvas.height);
+        ctx.drawImage(img,0,0,canvas.width,canvas.height);
+        for (const quality of [.86,.72,.58,.44]) {
+          const encoded = canvas.toDataURL('image/jpeg',quality);
+          if (encoded.length <= 46000 && jpegPhoto.test(encoded)) return encoded;
+        }
+      }
+      throw new Error('This image could not be compressed. Try a smaller image.');
+    } finally {
+      URL.revokeObjectURL(address);
+    }
+  }
+
+  function makePhotoField(name,value) {
+    const panel = make('div','','space-y-2 sm:col-span-2');
+    const hidden = make('input');
+    hidden.type='hidden';
+    hidden.name=name;
+    hidden.value=value;
+    const linkLabel=make('label',name,'block text-sm font-medium');
+    const url=make('input','',inputCss);
+    url.type='url';
+    url.value=jpegPhoto.test(value)?'':value;
+    linkLabel.append(url);
+    const uploadLabel=make('label','Upload photo','block text-sm font-medium');
+    const file=make('input','',inputCss);
+    file.type='file';
+    file.accept='image/jpeg,image/png,image/webp';
+    uploadLabel.append(file);
+    const preview=make('img','','h-32 w-32 rounded-xl object-cover');
+    preview.alt='Photo preview';
+    const feedback=make('p','','text-sm text-appleMuted');
+    feedback.setAttribute('role','status');
+    const remove=button('Remove photo',small,()=>{
+      selection++;
+      hidden.value=url.value=file.value='';
+      feedback.textContent='';
+      dirty=true;
+      refreshPreview();
+    });
+    function refreshPreview() {
+      const source=hidden.value.trim();
+      preview.hidden=!jpegPhoto.test(source)&&!/^https?:\/\//i.test(source);
+      if (preview.hidden) preview.removeAttribute('src');
+      else preview.src=source;
+      remove.hidden=!source;
+    }
+    let selection=0;
+    url.addEventListener('input',()=>{
+      selection++;
+      file.value='';
+      hidden.value=url.value.trim();
+      feedback.textContent='';
+      refreshPreview();
+    });
+    file.addEventListener('change',async()=>{
+      const picture=file.files[0];
+      if (!picture) return;
+      const version=++selection;
+      pendingPhotos++;
+      save.disabled=true;
+      feedback.textContent='Preparing photo…';
+      try {
+        const encoded=await preparePhoto(picture);
+        if (!panel.isConnected||version!==selection) return;
+        hidden.value=encoded;
+        url.value='';
+        dirty=true;
+        feedback.textContent='Photo ready. Save changes to publish it.';
+        refreshPreview();
+      } catch(error) {
+        if (panel.isConnected&&version===selection) {
+          file.value='';
+          feedback.textContent=error.message||'This image could not be opened.';
+        }
+      } finally {
+        pendingPhotos--;
+        if(!busy&&!pendingPhotos)save.disabled=false;
+      }
+    });
+    panel.append(hidden,linkLabel,uploadLabel,preview,remove,feedback);
+    refreshPreview();
+    return panel;
+  }
+
   function edit() {
     entry=loaded.records.find(item=>item.values.ID===recordPick.value);
     current.id=entry?.values.ID||'';
@@ -219,6 +328,10 @@
     fields.replaceChildren();
     for(const name of loaded.fields) {
       if(name==='ID')continue;
+      if(photoFields.has(name)) {
+        fields.append(makePhotoField(name,entry?.values[name]||''));
+        continue;
+      }
       const multiline=/Announcement|Description|Biography|Details|Gallery|Citation|Authors|URLs/.test(name);
       const label=make('label',name,multiline?'text-sm font-medium sm:col-span-2':'text-sm font-medium');
       const control=make(multiline?'textarea':'input','',inputCss);
@@ -243,7 +356,7 @@
   form.addEventListener('input',()=>{dirty=true;});
   form.addEventListener('submit',async event=>{
     event.preventDefault();
-    if(busy||!current)return;
+    if(busy||pendingPhotos||!current)return;
     const changes=Object.fromEntries([...new FormData(form)].filter(([name,value])=>!entry||value!==entry.values[name]));
     if(entry&&!Object.keys(changes).length){message('No changes to save.');return;}
     pending(true);
