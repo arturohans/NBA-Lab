@@ -121,6 +121,7 @@
     .float-slow { animation: floatSlow 5s ease-in-out infinite; }
     .spin-slow { animation: spinSlow 28s linear infinite; transform-origin: center; }
     .pulse-soft { animation: pulseSoft 3.5s ease-in-out infinite; transform-origin: center; }
+    [hidden] { display: none !important; }
   </style>
 </head>
 <body class="selection:bg-blue-100 selection:text-blue-900">
@@ -377,6 +378,7 @@
         </button>
       </div>
     </section>
+  <section data-sheet-content hidden class="max-w-6xl mx-auto px-5 sm:px-8 py-10"><h2 class="text-2xl font-semibold text-appleInk mb-5">Lab highlights</h2><div id="sheet-home" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div></section>
   </main>
 
   <!-- ==================== PAGE 2: RESEARCH ==================== -->
@@ -433,6 +435,7 @@
         </div>
       </div>
     </div>
+  <section data-sheet-content hidden class="max-w-6xl mx-auto px-5 sm:px-8 py-10"><h2 class="text-2xl font-semibold text-appleInk mb-5">Research areas</h2><div id="sheet-research" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div></section>
   </main>
 
   <!-- ==================== PAGE 3: PUBLICATIONS ==================== -->
@@ -482,6 +485,7 @@
 
       <!-- SUB-VIEW A: MEMBERS -->
       <div id="team-view-members" class="team-subview space-y-12">
+        <details data-sheet-content hidden class="bento-card rounded-3xl p-6"><summary class="cursor-pointer font-semibold text-appleInk">Principal investigator profile</summary><div id="sheet-advisor" class="grid sm:grid-cols-2 gap-4 mt-5"></div></details>
         <!-- Clickable PI Card -->
         <div onclick="openProfile('hung-wei-yang')" class="bento-card person-card rounded-[28px] p-7 sm:p-10 grid md:grid-cols-12 gap-8 items-center">
           <div class="md:col-span-4 flex justify-center">
@@ -532,7 +536,8 @@
 
       <!-- SUB-VIEW B: COLLABORATORS -->
       <div id="team-view-collaborators" class="team-subview hidden space-y-6">
-        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div id="sheet-collaborators" data-sheet-content hidden class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+        <div data-sheet-fallback class="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
           <div class="bento-card rounded-3xl p-7">
             <span class="text-xs font-medium text-appleBlue">Clinical & Medical Center</span>
             <h3 class="text-xl font-semibold text-appleInk mt-1">NCKU Hospital & Medical Device Innovation Center</h3>
@@ -691,7 +696,7 @@
       </div>
 
       <div class="grid lg:grid-cols-12 gap-8">
-        <div class="lg:col-span-7 space-y-4">
+        <div id="sheet-news" class="lg:col-span-7 space-y-4">
           <div class="white-card rounded-3xl p-6">
             <div class="text-xs font-mono text-appleBlue font-medium">2026.10</div>
             <h3 class="text-lg font-semibold text-appleInk mt-1">Published in Advanced Healthcare Materials!</h3>
@@ -753,6 +758,7 @@
         <a href="#activities/conferences" onclick="navigateTo('activities', 'conferences'); return false;" class="hover:text-appleInk">Activities</a>
       </div>
     </div>
+    <div class="max-w-6xl mx-auto px-5 sm:px-8 pb-4"><a id="sheet-editor-link" hidden target="_blank" rel="noopener noreferrer" class="text-sm font-medium text-appleBlue hover:underline">Edit website content</a></div>
   </footer>
 
   <!-- ==================== JOIN US MODAL ==================== -->
@@ -1682,5 +1688,7 @@
       setTimeout(() => btn.textContent = old, 2000);
     }
   </script>
+  <script src="sheets-config.js"></script>
+  <script src="sheets-content.js"></script>
 </body>
 </html>
