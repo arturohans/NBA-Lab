@@ -142,24 +142,20 @@
   if (!endpoint) return;
   const feed = new URL(endpoint);
   feed.searchParams.set('mode','data');
-  feed.searchParams.set('format','js');
-  const script = document.createElement('script');
-  const cancel = () => {
-    clearTimeout(timer);
-    script.remove();
-    delete window.receiveNbaLabData;
-  };
-  const timer = setTimeout(cancel, 20000);
-  script.onerror = cancel;
-  window.receiveNbaLabData = payload => {
-    try {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 60000);
+  fetch(feed.href, {credentials: 'omit', cache: 'no-store', signal: controller.signal})
+    .then(response => {
+      if (!response.ok) throw new Error('Website data returned HTTP ' + response.status);
+      return response.json();
+    })
+    .then(payload => {
       const names = [...Object.keys(grids),'Journal Articles','Conference Papers','Patents'];
-      if (payload?.version === 1 && names.every(name => Array.isArray(payload.sections?.[name]))) {
-        renderSheetContent(payload.sections);
+      if (payload?.version !== 1 || !names.every(name => Array.isArray(payload.sections?.[name]))) {
+        throw new Error('Website data is missing an expected section');
       }
-    } finally { cancel(); }
-  };
-  script.src = feed.href;
-  document.head.append(script);
+      renderSheetContent(payload.sections);
+    })
+    .catch(error => console.warn('NBA Lab live content is unavailable:', error.message))
+    .finally(() => clearTimeout(timer));
 })();
-
