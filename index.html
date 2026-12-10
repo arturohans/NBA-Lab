@@ -1297,7 +1297,7 @@
     // Open Individual Person Profile Page
     function openProfile(personId, updateHash = true) {
       const p = peopleData.find(x => x.id === personId);
-      if (!p) return navigateTo('team', 'members');
+      if (!p) return navigateTo('team', 'members', updateHash);
 
       if (p.category === 'alumni') lastTeamSub = 'alumni';
       else if (p.category === 'intern') lastTeamSub = 'interns';
@@ -1689,6 +1689,6 @@
     }
   </script>
   <script src="sheets-config.js"></script>
-  <script src="sheets-content.js"></script>
+  <script src="sheets-content.js?v=local-profiles"></script>
 </body>
 </html>
