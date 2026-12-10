@@ -1,5 +1,6 @@
 (() => {
   const zh = {
+    'Biography':'個人簡介','Edit':'編輯','Edit this page':'編輯本頁','Edit record':'編輯資料','Add record':'新增資料','Done editing':'完成編輯','Open standalone editor':'開啟獨立編輯器','NBA Lab content editor':'實驗室內容編輯器','Website editing':'網站編輯','Connecting to the Google Sheets editor…':'正在連線至 Google 試算表編輯器…','Saved. The page is up to date.':'已儲存，頁面已更新。','Saved. Updating the website…':'已儲存，正在更新網站…',
     'Home':'首頁','Research':'研究方向','Publications':'研究成果','Team':'團隊','Activities':'實驗室活動','News':'最新消息',
     'Join Us':'加入我們','Menu':'選單','Members':'實驗室成員','Alumni':'畢業成員','Interns':'實習生','Collaborators':'合作夥伴',
     'Principal Investigator':'主持教授','Principal investigator profile':'主持教授簡介','Current Researchers':'現任研究成員',

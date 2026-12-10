@@ -68,9 +68,15 @@
     }
     return node;
   }
-  function render(target, rows, describe) {
+  function render(target, rows, describe, sheet) {
     if (!target) return;
-    target.replaceChildren(...rows.map(row => card(describe(row))));
+    target.replaceChildren(...rows.map(row => {
+      const item=card(describe(row));
+      const section=typeof sheet==='function'?sheet(row):sheet;
+      const action=section&&window.nbaPageEditor?.button(section,row.ID || row[1]?.ID);
+      if(action)item.append(action);
+      return item;
+    }));
     if (!rows.length) target.append(el('p', 'No records to display.', 'text-appleMuted'));
   }
   const join = (...values) => values.filter(Boolean).join(' · ');
@@ -108,6 +114,8 @@
     identity.append(el('h1',page.title,'text-3xl sm:text-4xl font-bold tracking-tight text-appleInk'));
     if (page.detail) identity.append(el('p',page.detail,'whitespace-pre-line text-appleMuted'));
     header.append(identity);
+    const action=page.sheet&&window.nbaPageEditor?.button(page.sheet,id);
+    if(action)identity.append(action);
     const body = el('div','','grid gap-4 mt-5 sm:grid-cols-2');
     page.sections.forEach(({title,items}) => {
       if (!items.length) return;
@@ -166,8 +174,9 @@
       for (const row of sections[name]) {
         const info = person(row);
         localPages.set(row.ID,{
-          ...info, back:['team',view], backLabel:'Back to ' + name, gallery:[],
-          sections:urls(row['Profile URL']).flatMap(url => details[legacyPath(url)]?.sections || []),
+          ...info, sheet:name, back:['team',view], backLabel:'Back to ' + name, gallery:[],
+          sections:[...(row.Biography ? [{title:'Biography',items:[row.Biography]}] : []),
+            ...urls(row['Profile URL']).flatMap(url => details[legacyPath(url)]?.sections || [])],
           links:related(row['Profile URL'],'Institutional profile')
         });
       }
@@ -175,15 +184,15 @@
     for (const name of ['Home','News']) {
       for (const row of sections[name]) {
         const local = urls(row['Related URLs']).map(legacyPath).filter(Boolean);
-        if (!local.length) continue;
+        if (!local.length && !row.Description && !row['Gallery URLs'] && !row['Photo URL']) continue;
         const sources = local.map(path => details[path]).filter(Boolean);
         localPages.set(row.ID,{
           title:row.Title || row.Announcement || sources[0]?.title || 'Lab update',
           label:row['Date as Listed'] || row['Date Mentioned'] || row['Content Type'],
-          detail:row.Description, image:urls(row['Image URL'])[0],
+          sheet:name, detail:row.Description, image:urls(row['Image URL'] || row['Photo URL'])[0],
           back:[name.toLowerCase(),null], backLabel:'Back to ' + name,
           sections:sources.flatMap(source => source.sections),
-          gallery:[...new Set(sources.flatMap(source => source.gallery || []))],
+          gallery:[...new Set([...urls(row['Gallery URLs']),...sources.flatMap(source => source.gallery || [])])],
           links:[...new Map([
             ...related(row['Related URLs'],'Related link'),
             ...sources.flatMap(source => (source.links || []).flatMap(url => related(url,'Related resource')))
@@ -194,7 +203,7 @@
   }
   function storyLinks(row,label) {
     const page = localPages.get(row.ID);
-    const hasDetails = page && (page.sections.length || page.gallery.length || page.links.length);
+    const hasDetails = page && (page.detail || page.sections.length || page.gallery.length || page.links.length);
     return [...(hasDetails ? [['#profile/' + encodeURIComponent(row.ID),'Read details']] : []), ...related(row['Related URLs'],label)];
   }
   function renderSheetContent(sections,details) {
@@ -204,27 +213,27 @@
     window.renderMembers = group => render(byId(grids.Members),
       sections.Members.filter(row => group === 'all' ||
         (memberGroups[group] ? memberGroups[group].test(row.Role) : !Object.values(memberGroups).some(regex => regex.test(row.Role)))),
-      person);
+      person,'Members');
     window.renderMembers(memberRole);
-    for (const name of ['Alumni','Interns','Collaborators']) render(byId(grids[name]),sections[name],person);
+    for (const name of ['Alumni','Interns','Collaborators']) render(byId(grids[name]),sections[name],person,name);
     render(byId(grids.News),sections.News,row => ({
       label:join(row['Date Mentioned'], row['News Badge'] === 'Yes' ? 'News' : ''),
-      title:row.Announcement,
-      links:storyLinks(row,'Read more')
-    }));
+      title:row.Announcement, detail:row.Description, image:urls(row['Photo URL'])[0],
+      gallery:urls(row['Gallery URLs']), links:storyLinks(row,'Read more')
+    }),'News');
     render(byId(grids.Research),sections.Research,row => ({
       label:row.Section,title:row['Research Topic'],detail:row.Description,image:urls(row['Image URL'])[0]
-    }));
+    }),'Research');
     render(byId(grids.Advisor),sections.Advisor,row => ({
       label:join(row.Section,row['Year or Period']),title:row.Field,detail:row.Details,image:urls(row['Photo URL'])[0]
-    }));
+    }),'Advisor');
     render(byId(grids.Home),sections.Home,row => ({
       label:join(row['Content Type'],row['Date as Listed']),title:row.Title,detail:row.Description,
       image:urls(row['Image URL'])[0],links:storyLinks(row,row['Content Type'] === 'Video' ? 'Watch video' : 'Read more')
-    }));
-    render(byId(grids['Conference Participation']),sections['Conference Participation'],event);
-    render(byId(grids['Life in the Lab']),[...sections['Life in the Lab'],...sections['2025 Activities']],event);
-    render(byId(grids['2014-2024 Activities']),sections['2014-2024 Activities'],event);
+    }),'Home');
+    render(byId(grids['Conference Participation']),sections['Conference Participation'],event,'Conference Participation');
+    render(byId(grids['Life in the Lab']),[...sections['Life in the Lab'],...sections['2025 Activities']],event,row => sections['2025 Activities'].includes(row) ? '2025 Activities' : 'Life in the Lab');
+    render(byId(grids['2014-2024 Activities']),sections['2014-2024 Activities'],event,'2014-2024 Activities');
     const publications = [
       ...sections['Journal Articles'].map(r => ['journal',r,{title:r.Title || r['Full Citation'], label:join(r.Year,r.Journal,r['Publication Status']), detail:r.Authors, links:related(r['Article URLs'] || (r.DOI ? 'https://doi.org/' + r.DOI : ''),'Article')}]),
       ...sections['Conference Papers'].map(r => ['conference',r,{title:r['Title, Conference and Venue'] || r['Full Citation'], label:r['Date as Listed'] || r.Year, detail:r.Authors, links:related(r['Related URLs'],'Conference paper')}]),
@@ -236,7 +245,7 @@
         ?.match(/setPubTab\('([^']+)'/)?.[1] || 'all';
       render(byId('pub-list'),publications.filter(([section,row]) =>
         (current === 'all' || current === section) && Object.values(row).some(value => [String(value),window.nbaTranslate?.(value,'en'),window.nbaTranslate?.(value,'zh-TW')].some(text => text?.toLowerCase().includes(query)))
-      ),item => item[2]);
+      ),item => item[2],item => ({journal:'Journal Articles',conference:'Conference Papers',patent:'Patents'})[item[0]]);
     };
     window.renderPubs();
     document.querySelectorAll('[data-sheet-content]').forEach(node => {node.hidden = false;});
@@ -244,33 +253,30 @@
     const route = location.hash.match(/^#profile\/(.+)$/);
     if (route) window.openProfile(route[1],false);
   }
-  const editor = urls(config.editorUrl)[0];
-  if (editor) {
-    const item = byId('sheet-editor-link');
-    item.href = editor;
-    item.hidden = false;
-  }
   const endpoint = urls(config.dataUrl)[0];
   if (!endpoint) return;
   const feed = new URL(endpoint);
   feed.searchParams.set('mode','data');
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 60000);
-  const supplement = fetch('website-details.json',{signal:controller.signal})
+  let activeRead;
+  const supplement = fetch('website-details.json')
     .then(response => response.ok ? response.json() : {})
     .catch(() => ({}));
-  fetch(feed.href, {credentials: 'omit', cache: 'no-store', signal: controller.signal})
-    .then(response => {
-      if (!response.ok) throw new Error('Website data returned HTTP ' + response.status);
-      return response.json();
-    })
-    .then(async payload => {
-      const names = [...Object.keys(grids),'Journal Articles','Conference Papers','Patents'];
-      if (payload?.version !== 1 || !names.every(name => Array.isArray(payload.sections?.[name]))) {
-        throw new Error('Website data is missing an expected section');
-      }
-      renderSheetContent(payload.sections,await supplement);
-    })
-    .catch(error => console.warn('NBA Lab live content is unavailable:', error.message))
-    .finally(() => clearTimeout(timer));
+  window.reloadNbaContent = async () => {
+    activeRead?.abort();
+    const controller=new AbortController();
+    activeRead=controller;
+    const timer=setTimeout(()=>controller.abort(),60000);
+    try {
+      const response=await fetch(feed.href,{credentials:'omit',cache:'no-store',signal:controller.signal});
+      if(!response.ok)throw new Error('Website data returned HTTP '+response.status);
+      const payload=await response.json();
+      const names=[...Object.keys(grids),'Journal Articles','Conference Papers','Patents'];
+      if(payload?.version!==1||!names.every(name=>Array.isArray(payload.sections?.[name])))throw new Error('Website data is missing an expected section');
+      const details=await supplement;
+      if(!controller.signal.aborted)renderSheetContent(payload.sections,details);
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+  window.reloadNbaContent().catch(error=>console.warn('NBA Lab live content is unavailable:',error.message));
 })();

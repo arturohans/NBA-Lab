@@ -122,7 +122,14 @@
     .spin-slow { animation: spinSlow 28s linear infinite; transform-origin: center; }
     .pulse-soft { animation: pulseSoft 3.5s ease-in-out infinite; transform-origin: center; }
     [hidden] { display: none !important; }
-  </style>
+  
+    .nba-edit-toolbar {position:fixed;bottom:1rem;right:1rem;z-index:45}
+    body:not([data-nba-editing]) [data-nba-edit-record] {display:none!important}
+    [data-nba-edit-record] {margin-top:.5rem}
+    .nba-inline-dialog {border:0;border-radius:1rem;width:min(960px,calc(100vw - 1.25rem));max-height:calc(100dvh - 1.5rem);padding:0;background:#fff;overflow:auto}
+    .nba-inline-dialog::backdrop {background:rgb(15 23 42 / .55)}
+    .nba-inline-frame {display:block;width:100%;height:clamp(16rem,70dvh,48rem);border:0}
+</style>
 </head>
 <body class="selection:bg-blue-100 selection:text-blue-900">
 
@@ -1691,6 +1698,7 @@
   </script>
   <script src="sheets-config.js"></script>
   <script src="site-language.js"></script>
-  <script src="sheets-content.js?v=bilingual"></script>
+  <script src="inline-editor.js"></script>
+  <script src="sheets-content.js?v=inline-editor"></script>
 </body>
 </html>
