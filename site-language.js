@@ -63,6 +63,11 @@
     if (!key) return original;
     if (Object.hasOwn(dict,key)) return original.replace(original.trim(),dict[key]);
     if (target === 'zh-TW') {
+      const cohort = key.match(/^(\d+)(?:st|nd|rd|th) Class – (Master’s Degree|Master’s Student|Ph\.D\. Graduate|Undergraduate Student|Undergraduate Thesis Student) \(([\d, ]+)\)$/);
+      if (cohort) {
+        const roles = {'Master’s Degree':'碩士畢業','Master’s Student':'碩士班學生','Ph.D. Graduate':'博士畢業','Undergraduate Student':'大學生','Undergraduate Thesis Student':'大學部專題生'};
+        return '第 ' + cohort[1] + ' 屆 · ' + roles[cohort[2]] + '（' + cohort[3].replace(/, /g,'、') + '）';
+      }
       const gallery = key.match(/^View gallery \((\d+)\)$/);
       if (gallery) return '查看相簿（' + gallery[1] + ' 張）';
       const photo = key.match(/^Open photo (\d+)$/);
